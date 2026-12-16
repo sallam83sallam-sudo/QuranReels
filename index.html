@@ -3,39 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b0f19" />
-  <title>ريلز القرآن الكريم</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1" />
+  <title>ريلز القرآن</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-  <!-- الشريط العلوي -->
-  <header class="top-bar">
-    <div class="brand">✨ ريلز القرآن</div>
-    <span class="hint">اسحب لأعلى للمزيد</span>
+  <header class="top-header">
+    <div class="app-title">✨ ريلز القرآن</div>
+    <div class="scroll-hint">اسحب لأعلى للمزيد</div>
   </header>
 
-  <!-- شاشة الريلز الرأسية -->
-  <main id="reels-feed" class="reels-feed"></main>
+  <main id="reels-container"></main>
 
-  <!-- شاشة تجهيز الفيديو عند المشاركة أو التحميل -->
-  <div id="export-overlay" class="export-overlay hidden">
-    <div class="export-box">
-      <div class="spinner"></div>
-      <p id="export-status">جاري تجهيز فيديو الريلز بالصوت...</p>
-      <div class="progress-track">
-        <div id="export-progress" class="progress-fill"></div>
-      </div>
-      <button id="cancel-export-btn" type="button" class="cancel-btn">إلغاء</button>
-    </div>
-  </div>
+  <div id="toast" class="toast hidden"></div>
 
-  <!-- إشعار سريع -->
-  <div id="toast" class="toast"></div>
-
-  <script src="app.js?v=1"></script>
+  <script src="app.js"></script>
 </body>
 </html>
