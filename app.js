@@ -249,7 +249,7 @@ const mimeType = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1')
     showToast('تم تنزيل الفيديو على جهازك بنجاح ✓');
   };
 
-  recorder.start();
+  recorder.start(200);
 
   const startTime = performance.now();
   const durationMs = 6000;
@@ -258,7 +258,7 @@ const mimeType = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1')
     const elapsed = now - startTime;
 
     let drewVideo = false;
-    if (videoEl && videoEl.readyState >= 2) {
+    if (false && videoEl && videoEl.readyState >= 2) {
       try {
         const vw = videoEl.videoWidth || 720;
         const vh = videoEl.videoHeight || 1280;
