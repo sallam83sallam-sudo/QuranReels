@@ -3,206 +3,286 @@ const PIXABAY_API_KEY = '59203630-bb67959478a0d0f52b3e5fac1';
 const reelsContainer = document.getElementById('reels-container');
 const toastEl = document.getElementById('toast');
 
-// 1. الـ 8 قراء
+// 1. القراء
 const RECITERS = [
   { name: 'فارس عباد', folder: 'Fares_Abbad_64kbps' },
   { name: 'ياسر الدوسري', folder: 'Yasser_Ad-Dussary_128kbps' },
   { name: 'عبد الباسط عبد الصمد (مجود)', folder: 'Abdul_Basit_Mujawwad_128kbps' },
   { name: 'محمد صديق المنشاوي (مجود)', folder: 'Minshawy_Mujawwad_128kbps' },
-  { name: 'ناصر القطامي', folder: 'Nasser_Alqatami_128kbps' },
+  { name: 'مشاري راشد العفاسي', folder: 'Alafasy_128kbps' },
   { name: 'ماهر المعيقلي', folder: 'MaherAlMuaiqly128kbps' },
-  { name: 'أحمد العجمي', folder: 'Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net' },
-  { name: 'سعد الغامدي', folder: 'Ghamadi_40kbps' }
+  { name: 'محمود خليل الحصري', folder: 'Husary_128kbps' },
+  { name: 'سعود الشريم', folder: 'Saood_ash-Shuraym_128kbps' }
 ];
 
-// 2. مكتبة الحكم والمواعظ
-const WISDOM_LIST = [
-  { text: 'لا تحزن إن الله معنا؛ ما خاب عبدٌ فوض أمره لربه وتوكل عليه.', author: 'موعظة إيمانية' },
-  { text: 'من أصلح سريرته أصلح الله علانيته، ومن أصلح ما بينه وبين الله أصلح الله ما بينه وبين الناس.', author: 'عمر بن الخطاب رضي الله عنه' },
-  { text: 'دع الأيام تفعل ما تشاء، وطب نفساً إذا حكم القضاء.', author: 'الإمام الشافعي' },
-  { text: 'في القلب شعثٌ لا يلمّه إلا الإقبال على الله، وفيه وحشةٌ لا يزيلها إلا الأنس به.', author: 'ابن القيم' },
-  { text: 'إنما الدنيا حلم، والآخرة يقظة، والموت متوسط بينهما.', author: 'الحسن البصري' },
-  { text: 'إذا ضاقت بك الدنيا فقل: يا حي يا قيوم برحمتك أستغيث، فإن الفرج قريب.', author: 'تذكرة' },
-  { text: 'الرزق مقسوم، والأجل محتوم، والهم لا يغيّر من القدر شيئاً، فاستعن بالله ولا تعجز.', author: 'حكمة' },
-  { text: 'أكثروا من الاستغفار، فإنكم لا تدرون متى تنزل الرحمة.', author: 'الحسن البصري' },
-  { text: 'من لزم الحمد تتابعت عليه الخيرات، ومن لزم الاستغفار فُتحت له المغاليق.', author: 'ابن القيم' },
-  { text: 'القلوب أوعية، فخيرها أوعاها للخير، فاملأ قلبك بحب الله وذكره.', author: 'علي بن أبي طالب رضي الله عنه' }
+// 2. تصنيفات خلفيات الطبيعة
+const BG_THEMES = [
+  { label: 'بحر', query: 'ocean waves nature', colors: ['#0f2027', '#203a43'] },
+  { label: 'سماء وغيوم', query: 'clouds sky sunset', colors: ['#1e3c72', '#2a5298'] },
+  { label: 'مطر', query: 'rain nature forest', colors: ['#141e30', '#243b55'] },
+  { label: 'نجوم وليل', query: 'night stars sky', colors: ['#090a0f', '#1b2735'] },
+  { label: 'طبيعة وجبال', query: 'mountains nature mist', colors: ['#134e5e', '#71b280'] },
+  { label: 'غروب', query: 'golden sunset sea', colors: ['#3a1c71', '#d76d77'] }
 ];
 
-// 3. مشاهد الفيديوهات الحقيقية من Pixabay
-const VIDEO_THEMES = [
-  { query: 'sea waves', label: 'بحر' },
-  { query: 'rain window', label: 'مطر' },
-  { query: 'moon night sky', label: 'قمر وليل' },
-  { query: 'sunrise dawn', label: 'فجر وشروق' },
-  { query: 'green field nature', label: 'حقول وطبيعة' },
-  { query: 'night driving road', label: 'قيادة ليلية' },
-  { query: 'clouds sky', label: 'سحاب وسماء' },
-  { query: 'forest river', label: 'غابة ونهر' }
+// 3. آيات مختارة (قصيرة ومؤثرة للريلز)
+const QURAN_CLIPS = [
+  { surah: 93, start: 4, end: 7, name: 'سُورَةُ الضُّحَى' },
+  { surah: 94, start: 1, end: 6, name: 'سُورَةُ الشَّرْحِ' },
+  { surah: 103, start: 1, end: 3, name: 'سُورَةُ العَصْرِ' },
+  { surah: 105, start: 1, end: 5, name: 'سُورَةُ الفِيلِ' },
+  { surah: 108, start: 1, end: 3, name: 'سُورَةُ الكَوْثَرِ' },
+  { surah: 112, start: 1, end: 4, name: 'سُورَةُ الإِخْلَاصِ' },
+  { surah: 113, start: 1, end: 5, name: 'سُورَةُ الفَلَقِ' },
+  { surah: 114, start: 1, end: 6, name: 'سُورَةُ النَّاسِ' },
+  { surah: 2, start: 186, end: 186, name: 'سُورَةُ البَقَرَةِ' },
+  { surah: 2, start: 286, end: 286, name: 'سُورَةُ البَقَرَةِ' },
+  { surah: 13, start: 28, end: 28, name: 'سُورَةُ الرَّعْدِ' },
+  { surah: 39, start: 53, end: 53, name: 'سُورَةُ الزُّمَرِ' },
+  { surah: 65, start: 2, end: 3, name: 'سُورَةُ الطَّلَاقِ' },
+  { surah: 3, start: 173, end: 174, name: 'سُورَةُ آلِ عِمْرَانَ' }
 ];
 
-let videoPool = [];
-let videoPoolIndex = 0;
-let themeIndex = 0;
-
-async function refillVideoPool() {
-  if (!PIXABAY_API_KEY || PIXABAY_API_KEY.includes('الصق')) return;
-
-  const theme = VIDEO_THEMES[themeIndex % VIDEO_THEMES.length];
-  themeIndex++;
-
-  try {
-    const url = `https://pixabay.com/api/videos/?key=${PIXABAY_API_KEY}&q=${encodeURIComponent(theme.query)}&per_page=15&safesearch=true`;
-    const res = await fetch(url);
-    const data = await res.json();
-    if (data.hits && data.hits.length > 0) {
-      const items = data.hits
-        .map(h => ({
-          url: h.videos?.medium?.url || h.videos?.small?.url || h.videos?.tiny?.url,
-          label: theme.label
-        }))
-        .filter(v => v.url);
-
-      // خلط عشوائي خفيف
-      items.sort(() => Math.random() - 0.5);
-      videoPool.push(...items);
-    }
-  } catch (e) {
-    console.warn('Pixabay fetch error:', e);
-  }
-}
-
-async function getNextBackgroundVideo() {
-  if (videoPoolIndex >= videoPool.length - 3) {
-    await refillVideoPool();
-  }
-  if (videoPool.length === 0) {
-    return { url: null, label: 'خلفية هادئة' };
-  }
-  const item = videoPool[videoPoolIndex % videoPool.length];
-  videoPoolIndex++;
-  return item;
-}
-
-// خلفية احتياطية أثناء تحميل الفيديو
-let bgSequenceIndex = 0;
-function getFallbackGradient() {
-  const idx = bgSequenceIndex++;
-  const h1 = (idx * 23) % 360;
-  const h2 = (h1 + 45) % 360;
-  const c1 = `hsl(${h1}, 65%, 18%)`;
-  const c2 = `hsl(${h2}, 70%, 28%)`;
-  return { colors: [c1, c2], gradient: `linear-gradient(135deg, ${c1}, ${c2})` };
-}
-
-let currentAudio = new Audio();
-let currentPlaylist = [];
-let currentTrackIdx = 0;
-let totalReelsCreated = 0;
-let wisdomIndex = 0;
+let videoPool = {};
+let activeAudio = null;
+let activeCard = null;
 let isLoadingMore = false;
 
-currentAudio.addEventListener('ended', () => {
-  if (currentTrackIdx + 1 < currentPlaylist.length) {
-    currentTrackIdx++;
-    currentAudio.src = currentPlaylist[currentTrackIdx];
-    currentAudio.play().catch(() => {});
-  }
-});
-
-function playPlaylist(urls) {
-  currentAudio.pause();
-  if (!urls || urls.length === 0) return;
-  currentPlaylist = urls;
-  currentTrackIdx = 0;
-  currentAudio.src = currentPlaylist[0];
-  currentAudio.play().catch(() => {});
-}
-
-function showToast(msg, duration = 2800) {
+function showToast(msg, duration = 3000) {
   if (!toastEl) return;
   toastEl.textContent = msg;
   toastEl.classList.remove('hidden');
-  clearTimeout(toastEl._timer);
-  toastEl._timer = setTimeout(() => toastEl.classList.add('hidden'), duration);
+  clearTimeout(toastEl._t);
+  toastEl._t = setTimeout(() => toastEl.classList.add('hidden'), duration);
 }
 
-function pad3(num) {
-  return String(num).padStart(3, '0');
+function pad3(n) {
+  return String(n).padStart(3, '0');
 }
 
-async function fetchQuranReelData() {
-  const reciter = RECITERS[Math.floor(Math.random() * RECITERS.length)];
-  const pickShortSurah = Math.random() < 0.25;
-
-  let surahNumber;
-  if (pickShortSurah) {
-    const shortSurahs = [103, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114];
-    surahNumber = shortSurahs[Math.floor(Math.random() * shortSurahs.length)];
-  } else {
-    surahNumber = Math.floor(Math.random() * 114) + 1;
-  }
-
-  const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNumber}/quran-uthmani`);
-  const json = await res.json();
-  const surah = json.data;
-  const allAyahs = surah.ayahs;
-
-  let selectedAyahs = [];
-  if (allAyahs.length <= 7) {
-    selectedAyahs = allAyahs;
-  } else {
-    const startIdx = Math.floor(Math.random() * allAyahs.length);
-    let combinedLength = 0;
-    for (let i = startIdx; i < allAyahs.length && selectedAyahs.length < 4; i++) {
-      selectedAyahs.push(allAyahs[i]);
-      combinedLength += allAyahs[i].text.length;
-      if (combinedLength >= 150) break;
+// جلب فيديو طبيعي من Pixabay
+async function getPixabayVideo(theme) {
+  if (!videoPool[theme.query]) {
+    try {
+      const url = `https://pixabay.com/api/videos/?key=${PIXABAY_API_KEY}&q=${encodeURIComponent(theme.query)}&per_page=10`;
+      const res = await fetch(url);
+      const data = await res.json();
+      videoPool[theme.query] = (data.hits || [])
+        .map(h => h.videos?.medium?.url || h.videos?.small?.url)
+        .filter(Boolean);
+    } catch {
+      videoPool[theme.query] = [];
     }
   }
+  const list = videoPool[theme.query];
+  return list.length ? list[Math.floor(Math.random() * list.length)] : null;
+}
 
-  const fullText = selectedAyahs.map(a => a.text).join(' ۝ ');
-  const firstNum = selectedAyahs[0].numberInSurah;
-  const lastNum = selectedAyahs[selectedAyahs.length - 1].numberInSurah;
+// جلب نص الآيات وروابط الصوت
+async function fetchQuranItem() {
+  const clip = QURAN_CLIPS[Math.floor(Math.random() * QURAN_CLIPS.length)];
+  const reciter = RECITERS[Math.floor(Math.random() * RECITERS.length)];
+  const ayahsText = [];
+  const audioUrls = [];
 
-  const surahLabel = allAyahs.length <= 7
-    ? `${surah.name} (كاملة)`
-    : (firstNum === lastNum
-        ? `${surah.name} • آية ${firstNum}`
-        : `${surah.name} • آيات ${firstNum}-${lastNum}`);
+  for (let a = clip.start; a <= clip.end; a++) {
+    try {
+      const res = await fetch(`https://api.alquran.cloud/v1/ayah/${clip.surah}:${a}/quran-uthmani`);
+      const json = await res.json();
+      if (json?.data?.text) {
+        ayahsText.push(json.data.text);
+      }
+    } catch {
+      // تجاهل خطأ آية فردية
+    }
+    audioUrls.push(`https://everyayah.com/data/${reciter.folder}/${pad3(clip.surah)}${pad3(a)}.mp3`);
+  }
 
-  const surahPadded = pad3(surah.number);
-  const audioUrls = selectedAyahs.map(a =>
-    `https://everyayah.com/data/${reciter.folder}/${surahPadded}${pad3(a.numberInSurah)}.mp3`
-  );
+  const fullText = ayahsText.length ? `﴿ ${ayahsText.join(' ۝ ')} ﴾` : '﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾';
+  const rangeLabel = clip.start === clip.end ? `آية ${clip.start}` : `آيات ${clip.start}-${clip.end}`;
 
   return {
     type: 'quran',
     text: fullText,
-    surahName: surahLabel,
+    surahName: `${clip.name} • ${rangeLabel}`,
     reciterName: reciter.name,
     audioUrls
   };
 }
 
-// دالة تنزيل الفيديو على التليفون (ترسم فيديو الخلفية الحقيقي + النص)
-async function downloadReelVideo(item, bg, videoEl) {
+// تشغيل التلاوة المتسلسلة للريل النشط
+function stopActiveAudio() {
+  if (activeAudio) {
+    activeAudio.pause();
+    activeAudio.src = '';
+    activeAudio = null;
+  }
+}
+
+function playReelAudio(urls, card) {
+  stopActiveAudio();
+  if (!urls || !urls.length) return;
+  let idx = 0;
+  const audio = new Audio();
+  audio.preload = 'auto';
+  activeAudio = audio;
+
+  const playNext = () => {
+    if (activeCard !== card || activeAudio !== audio) return;
+    audio.src = urls[idx];
+    audio.play().catch(() => {});
+  };
+
+  audio.onended = () => {
+    idx = (idx + 1) % urls.length;
+    playNext();
+  };
+
+  playNext();
+}
+
+// تحميل الفيديو كـ Blob لتفادي حظر CORS على الـ Canvas
+async function loadVideoAsBlobUrl(url) {
+  if (!url) return null;
+  try {
+    const res = await fetch(url, { mode: 'cors' });
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    return URL.createObjectURL(blob);
+  } catch {
+    return null;
+  }
+}
+
+// دمج الصوتيات في AudioBuffer واحد لمعرفة المدة الدقيقة ودمجها مع الفيديو
+async function buildMergedAudio(audioCtx, urls) {
+  const buffers = [];
+  for (const u of urls) {
+    try {
+      const res = await fetch(u, { mode: 'cors' });
+      if (!res.ok) continue;
+      const arr = await res.arrayBuffer();
+      const decoded = await audioCtx.decodeAudioData(arr);
+      buffers.push(decoded);
+    } catch {
+      // استكمال حتى لو تعذر تحميل ملف صوتي
+    }
+  }
+  if (!buffers.length) return null;
+
+  const sampleRate = buffers[0].sampleRate;
+  const channels = Math.max(...buffers.map(b => b.numberOfChannels));
+  const totalLength = buffers.reduce((sum, b) => sum + b.length, 0);
+  const merged = audioCtx.createBuffer(channels, totalLength, sampleRate);
+
+  let offset = 0;
+  for (const buf of buffers) {
+    for (let ch = 0; ch < channels; ch++) {
+      const srcData = buf.getChannelData(Math.min(ch, buf.numberOfChannels - 1));
+      merged.getChannelData(ch).set(srcData, offset);
+    }
+    offset += buf.length;
+  }
+  return merged;
+}
+
+// دالة تنزيل الريل (فيديو طبيعي + صوت القارئ + النص بصيغة MP4)
+async function downloadReelVideo(item, bg, videoUrl) {
   if (typeof MediaRecorder === 'undefined') {
-    showToast('متصفحك لا يدعم تسجيل الفيديو، جرّب Chrome');
+    showToast('متصفحك لا يدعم تسجيل الفيديو مباشرة');
     return;
   }
 
-  showToast('جاري تجهيز الفيديو للتنزيل (6 ثوانٍ)...', 6500);
+  showToast('جاري تجهيز الفيديو بالصوت والخلفية... انتظر لحظات ⏳', 15000);
 
   const canvas = document.createElement('canvas');
   canvas.width = 720;
   canvas.height = 1280;
   const ctx = canvas.getContext('2d');
 
-  const titleText = item.type === 'quran' ? '﴿ وَذَكِّرْ ﴾' : '✨ حكمة وموعظة ✨';
-  const bodyText = item.type === 'quran' ? `﴿ ${item.text} ﴾` : `" ${item.text} "`;
-  const footerText = item.type === 'quran' ? `${item.surahName} • ${item.reciterName}` : item.author;
+  // 1) تجهيز الفيديو الطبيعي كـ Blob
+  let tempVideo = null;
+  let tempVideoUrl = await loadVideoAsBlobUrl(videoUrl);
+  if (tempVideoUrl) {
+    tempVideo = document.createElement('video');
+    tempVideo.src = tempVideoUrl;
+    tempVideo.muted = true;
+    tempVideo.loop = true;
+    tempVideo.playsInline = true;
+    await new Promise(resolve => {
+      tempVideo.oncanplay = resolve;
+      tempVideo.onerror = resolve;
+      setTimeout(resolve, 4000);
+    });
+    await tempVideo.play().catch(() => {});
+  }
 
+  // 2) تجهيز الصوت عبر Web Audio API
+  let audioCtx = null;
+  let audioSource = null;
+  let audioTrack = null;
+  let durationMs = 7000;
+
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AudioCtx();
+    const mergedBuffer = await buildMergedAudio(audioCtx, item.audioUrls || []);
+    if (mergedBuffer) {
+      const dest = audioCtx.createMediaStreamDestination();
+      audioSource = audioCtx.createBufferSource();
+      audioSource.buffer = mergedBuffer;
+      audioSource.connect(dest);
+      audioTrack = dest.stream.getAudioTracks()[0];
+      // مدة الفيديو = مدة التلاوة (بحد أدنى 5 ثواني وبحد أقصى 25 ثانية)
+      durationMs = Math.min(Math.max(mergedBuffer.duration * 1000, 5000), 25000);
+    }
+  } catch {
+    // التسجيل بدون صوت إذا رفض المتصفح
+  }
+
+  // 3) دمج مسار الفيديو + مسار الصوت
+  const canvasStream = canvas.captureStream(30);
+  const tracks = [...canvasStream.getVideoTracks()];
+  if (audioTrack) tracks.push(audioTrack);
+  const combinedStream = new MediaStream(tracks);
+
+  // 4) اختيار أفضل صيغة MP4 مدعومة
+  const candidates = [
+    'video/mp4;codecs=avc1,mp4a.40.2',
+    'video/mp4;codecs=avc1',
+    'video/mp4',
+    'video/webm;codecs=vp9,opus',
+    'video/webm'
+  ];
+  const mimeType = candidates.find(t => MediaRecorder.isTypeSupported(t)) || '';
+  const recorder = mimeType
+    ? new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 2500000 })
+    : new MediaRecorder(combinedStream);
+
+  const chunks = [];
+  recorder.ondataavailable = (e) => {
+    if (e.data && e.data.size > 0) chunks.push(e.data);
+  };
+
+  recorder.onstop = () => {
+    const finalType = mimeType || 'video/mp4';
+    const blob = new Blob(chunks, { type: finalType });
+    const url = URL.createObjectURL(blob);
+    const ext = finalType.includes('mp4') ? 'mp4' : 'webm';
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `QuranReel_${Date.now()}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    if (tempVideoUrl) URL.revokeObjectURL(tempVideoUrl);
+    if (audioCtx) audioCtx.close().catch(() => {});
+    showToast('✅ تم تنزيل الفيديو بنجاح!');
+  };
+
+  // تقسيم النص لسطور
   function wrapText(text, maxWidth, fontSize) {
     ctx.font = `bold ${fontSize}px Amiri, Cairo, serif`;
     const words = text.split(' ');
@@ -221,53 +301,33 @@ async function downloadReelVideo(item, bg, videoEl) {
     return lines;
   }
 
-  const fontSize = bodyText.length > 260 ? 30 : (bodyText.length > 140 ? 38 : 46);
-  const lines = wrapText(bodyText, 580, fontSize);
+  const bodyText = item.text;
+  const fontSize = bodyText.length > 260 ? 32 : bodyText.length > 140 ? 40 : 48;
+  const lines = wrapText(bodyText, 600, fontSize);
 
-  const stream = canvas.captureStream(30);
-const mimeType = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1')
-    ? 'video/mp4;codecs=avc1'
-    : MediaRecorder.isTypeSupported('video/mp4')
-      ? 'video/mp4'
-      : 'video/webm';
-
-  const recorder = new MediaRecorder(stream, { mimeType });
-  const chunks = [];
-  recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
-
-  recorder.onstop = () => {
-    const blob = new Blob(chunks, { type: mimeType });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
-    a.download = `QuranReel_${Date.now()}.${ext}`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
-    showToast('تم تنزيل الفيديو على جهازك بنجاح ✓');
-  };
-
+  // بدء التسجيل والصوت معاً
   recorder.start(200);
+  if (audioSource) {
+    if (audioCtx.state === 'suspended') await audioCtx.resume();
+    audioSource.start(0);
+  }
 
   const startTime = performance.now();
-  const durationMs = 6000;
 
   function drawFrame(now) {
     const elapsed = now - startTime;
-
     let drewVideo = false;
-    if (false && videoEl && videoEl.readyState >= 2) {
+
+    if (tempVideo && tempVideo.readyState >= 2) {
       try {
-        const vw = videoEl.videoWidth || 720;
-        const vh = videoEl.videoHeight || 1280;
+        const vw = tempVideo.videoWidth || 720;
+        const vh = tempVideo.videoHeight || 1280;
         const scale = Math.max(canvas.width / vw, canvas.height / vh);
         const w = vw * scale;
         const h = vh * scale;
-        ctx.drawImage(videoEl, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+        ctx.drawImage(tempVideo, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
         drewVideo = true;
-      } catch (_) {
+      } catch {
         drewVideo = false;
       }
     }
@@ -280,32 +340,52 @@ const mimeType = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1')
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
 
-    // طبقة تعتيم خفيفة عشان الكلام يبان واضح
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+    // طبقة تعتيم سينمائية خفيفة لوضوح النص
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+    // إعداد ظل قوي للنص (بدون مربع عازل)
     ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.92)';
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 3;
+
+    // العنوان العلوي
     ctx.fillStyle = '#f6d365';
     ctx.font = 'bold 38px Amiri, Cairo, serif';
-    ctx.fillText(titleText, 360, 230);
+    ctx.fillText('﴿ وَذَكِّرْ ﴾', 360, 230);
 
+    // نص الآية
     ctx.fillStyle = '#ffffff';
     ctx.font = `bold ${fontSize}px Amiri, Cairo, serif`;
-    const lineHeight = fontSize * 1.65;
+    const lineHeight = fontSize * 1.75;
     const totalHeight = lines.length * lineHeight;
-    let y = 640 - totalHeight / 2;
+    let y = 620 - totalHeight / 2;
     for (const l of lines) {
       ctx.fillText(l, 360, y);
       y += lineHeight;
     }
 
+    // اسم السورة والقارئ
     ctx.fillStyle = '#f6d365';
-    ctx.font = 'bold 28px Cairo, sans-serif';
-    ctx.fillText(footerText, 360, 1080);
+    ctx.font = 'bold 30px Cairo, sans-serif';
+    ctx.fillText(item.surahName, 360, 1050);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '26px Cairo, sans-serif';
+    ctx.fillText(item.reciterName, 360, 1100);
+
+    // إعادة ضبط الظل
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
 
     if (elapsed < durationMs) {
       requestAnimationFrame(drawFrame);
     } else {
+      if (audioSource) {
+        try { audioSource.stop(); } catch {}
+      }
+      if (tempVideo) tempVideo.pause();
       recorder.stop();
     }
   }
@@ -313,149 +393,123 @@ const mimeType = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1')
   requestAnimationFrame(drawFrame);
 }
 
-async function createReelElement(item) {
-  const bg = getFallbackGradient();
-  const bgVideo = await getNextBackgroundVideo();
-  const reelIdx = totalReelsCreated++;
+// إنشاء بطاقة ريل جديدة
+async function createReelCard() {
+  const theme = BG_THEMES[Math.floor(Math.random() * BG_THEMES.length)];
+  const [item, videoUrl] = await Promise.all([
+    fetchQuranItem(),
+    getPixabayVideo(theme)
+  ]);
 
   const card = document.createElement('section');
   card.className = 'reel-card';
-  card.dataset.index = reelIdx;
-  card._audioUrls = item.audioUrls || [];
+  card.style.background = `linear-gradient(135deg, ${theme.colors[0]}, ${theme.colors[1]})`;
 
-  let textSizeClass = '';
-  if (item.type === 'wisdom') {
-    textSizeClass = 'wisdom-text';
-  } else if (item.text.length > 260) {
-    textSizeClass = 'long-text';
-  } else if (item.text.length > 130) {
-    textSizeClass = 'medium-text';
-  }
-
-  const badgeText = item.type === 'quran' ? '﴿ وَذَكِّرْ ﴾' : '✨ حكمة وموعظة ✨';
-  const displayText = item.type === 'quran' ? `﴿ ${item.text} ﴾` : `" ${item.text} "`;
-  const metaHtml = item.type === 'quran'
-    ? `<span>${item.surahName}</span><span class="meta-dot">•</span><span>${item.reciterName}</span>`
-    : `<span>${item.author}</span>`;
-
-  const videoHtml = bgVideo.url
-    ? `<video class="bg-video" src="${bgVideo.url}" autoplay loop muted playsinline ></video>`
-    
-    : '';
+  const sizeClass = item.text.length > 260 ? 'long-text' : item.text.length > 140 ? 'medium-text' : '';
 
   card.innerHTML = `
-    <div class="live-bg" style="background-image: ${bg.gradient};"></div>
-    ${videoHtml}
-    <div class="play-indicator">🔊</div>
+    <div class="live-bg"></div>
+    ${videoUrl ? `<video class="bg-video" src="${videoUrl}" autoplay muted loop playsinline></video>` : ''}
     <div class="reel-content">
-      <div class="reel-badge">${badgeText}</div>
-      <div class="ayah-text ${textSizeClass}">${displayText}</div>
-      <div>
-        <div class="meta-pill">${metaHtml}</div>
-        <div class="bg-counter">مشهد: ${bgVideo.label}</div>
+      <div class="reel-badge">﴿ وَذَكِّرْ ﴾</div>
+      <div class="ayah-text ${sizeClass}">${item.text}</div>
+      <div class="meta-pill">
+        <span>${item.surahName}</span>
+        <span class="meta-dot">•</span>
+        <span>${item.reciterName}</span>
       </div>
+      <div class="bg-counter">مشهد: ${theme.label}</div>
     </div>
     <div class="side-actions">
-      <button class="action-btn download-btn" title="تنزيل فيديو">
-        <div class="action-icon download-icon">📥</div>
+      <button class="action-btn btn-download" type="button">
+        <span class="action-icon download-icon">⬇️</span>
         <span>فيديو</span>
       </button>
-      <button class="action-btn share-btn" title="مشاركة">
-        <div class="action-icon share-icon">📤</div>
+      <button class="action-btn btn-share" type="button">
+        <span class="action-icon share-icon">📤</span>
         <span>مشاركة</span>
       </button>
-      <button class="action-btn copy-btn" title="نسخ">
-        <div class="action-icon">📋</div>
+      <button class="action-btn btn-copy" type="button">
+        <span class="action-icon">📋</span>
         <span>نسخ</span>
       </button>
     </div>
+    <div class="play-indicator">▶️</div>
   `;
 
-  const videoEl = card.querySelector('.bg-video');
+  card._item = item;
+  card._theme = theme;
+  card._videoUrl = videoUrl;
 
+  const indicator = card.querySelector('.play-indicator');
   card.addEventListener('click', (e) => {
     if (e.target.closest('.side-actions')) return;
-    if (!card._audioUrls.length) return;
-
-    const indicator = card.querySelector('.play-indicator');
-    if (!currentAudio.paused) {
-      currentAudio.pause();
-      indicator.textContent = '⏸️';
-    } else {
-      playPlaylist(card._audioUrls);
+    if (!activeAudio) {
+      playReelAudio(item.audioUrls, card);
       indicator.textContent = '🔊';
+    } else if (activeAudio.paused) {
+      activeAudio.play().catch(() => {});
+      indicator.textContent = '▶️';
+    } else {
+      activeAudio.pause();
+      indicator.textContent = '⏸️';
     }
     indicator.classList.add('show');
-    setTimeout(() => indicator.classList.remove('show'), 700);
+    setTimeout(() => indicator.classList.remove('show'), 650);
   });
 
-  card.querySelector('.download-btn').addEventListener('click', () => {
-    downloadReelVideo(item, bg, videoEl);
+  card.querySelector('.btn-download').addEventListener('click', (e) => {
+    e.stopPropagation();
+    downloadReelVideo(item, theme, videoUrl);
   });
 
-  card.querySelector('.share-btn').addEventListener('click', async () => {
-    const shareText = item.type === 'quran'
-      ? `﴿ ${item.text} ﴾\n— ${item.surahName} (${item.reciterName})`
-      : `"${item.text}"\n— ${item.author}`;
-
+  card.querySelector('.btn-share').addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const shareText = `${item.text}\n\n${item.surahName} — ${item.reciterName}`;
     if (navigator.share) {
-      try { await navigator.share({ title: 'ريلز القرآن', text: shareText }); } catch (_) {}
+      navigator.share({ title: 'ريلز القرآن', text: shareText, url: location.href }).catch(() => {});
     } else {
-      navigator.clipboard.writeText(shareText);
-      showToast('تم نسخ النص للمشاركة');
+      await navigator.clipboard.writeText(shareText);
+      showToast('تم نسخ الآية للمشاركة ✅');
     }
   });
 
-  card.querySelector('.copy-btn').addEventListener('click', () => {
-    const copyText = item.type === 'quran'
-      ? `﴿ ${item.text} ﴾ — ${item.surahName}`
-      : `"${item.text}" — ${item.author}`;
-    navigator.clipboard.writeText(copyText);
-    showToast('تم نسخ النص بنجاح ✓');
+  card.querySelector('.btn-copy').addEventListener('click', async (e) => {
+    e.stopPropagation();
+    await navigator.clipboard.writeText(`${item.text}\n(${item.surahName})`);
+    showToast('تم نسخ الآية ✅');
   });
 
-  reelsContainer.appendChild(card);
-  observer.observe(card);
+  return card;
 }
 
-async function loadMoreReels() {
-  if (isLoadingMore) return;
-  isLoadingMore = true;
-
-  try {
-    for (let i = 0; i < 3; i++) {
-      const reel = await fetchQuranReelData();
-      await createReelElement(reel);
-    }
-    const wisdom = WISDOM_LIST[wisdomIndex % WISDOM_LIST.length];
-    wisdomIndex++;
-    await createReelElement({ type: 'wisdom', text: wisdom.text, author: wisdom.author });
-  } catch (err) {
-    showToast('تأكد من اتصالك بالإنترنت لتحميل المزيد');
-  } finally {
-    isLoadingMore = false;
-  }
-}
-
+// مراقبة الريل النشط لتشغيل صوته وتحميل المزيد
 const observer = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    const vid = entry.target.querySelector('.bg-video');
+  for (const entry of entries) {
     if (entry.isIntersecting) {
+      const card = entry.target;
+      activeCard = card;
+      const vid = card.querySelector('.bg-video');
       if (vid) vid.play().catch(() => {});
-      const idx = Number(entry.target.dataset.index);
-      const urls = entry.target._audioUrls;
-      if (urls && urls.length > 0) {
-        playPlaylist(urls);
-      } else {
-        currentAudio.pause();
+      playReelAudio(card._item?.audioUrls, card);
+
+      // تحميل ريلز إضافية قبل الوصول للنهاية
+      const cards = [...reelsContainer.children];
+      if (cards.indexOf(card) >= cards.length - 2 && !isLoadingMore) {
+        loadMoreReels(3);
       }
-      if (idx >= totalReelsCreated - 2) {
-        loadMoreReels();
-      }
-    } else {
-      if (vid) vid.pause();
     }
-  });
+  }
 }, { threshold: 0.65 });
 
-loadMoreReels();
+async function loadMoreReels(count = 3) {
+  isLoadingMore = true;
+  for (let i = 0; i < count; i++) {
+    const card = await createReelCard();
+    reelsContainer.appendChild(card);
+    observer.observe(card);
+  }
+  isLoadingMore = false;
+}
+
+loadMoreReels(4);
