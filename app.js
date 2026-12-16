@@ -225,9 +225,11 @@ async function downloadReelVideo(item, bg, videoEl) {
   const lines = wrapText(bodyText, 580, fontSize);
 
   const stream = canvas.captureStream(30);
-  const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-    ? 'video/webm;codecs=vp9'
-    : 'video/webm';
+const mimeType = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1')
+    ? 'video/mp4;codecs=avc1'
+    : MediaRecorder.isTypeSupported('video/mp4')
+      ? 'video/mp4'
+      : 'video/webm';
 
   const recorder = new MediaRecorder(stream, { mimeType });
   const chunks = [];
@@ -238,7 +240,8 @@ async function downloadReelVideo(item, bg, videoEl) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `QuranReel_${Date.now()}.webm`;
+    const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+    a.download = `QuranReel_${Date.now()}.${ext}`;
     document.body.appendChild(a);
     a.click();
     a.remove();
