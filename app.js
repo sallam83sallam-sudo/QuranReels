@@ -336,7 +336,8 @@ async function createReelElement(item) {
     : `<span>${item.author}</span>`;
 
   const videoHtml = bgVideo.url
-    ? `<video class="bg-video" src="${bgVideo.url}" autoplay loop muted playsinline crossorigin="anonymous"></video>`
+    ? `<video class="bg-video" src="${bgVideo.url}" autoplay loop muted playsinline ></video>`
+    
     : '';
 
   card.innerHTML = `
