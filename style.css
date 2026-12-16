@@ -1,158 +1,210 @@
 * {
-  box-sizing: border-box;
   margin: 0;
   padding: 0;
+  box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
 }
 
-html, body {
-  height: 100%;
-  width: 100%;
+body {
+  background: #050508;
+  color: #ffffff;
+  font-family: 'Amiri', 'Cairo', serif;
   overflow: hidden;
-  background: #070a12;
-  color: #fff;
-  font-family: 'Cairo', sans-serif;
+  direction: rtl;
 }
 
-.top-bar {
+.top-header {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 20;
+  z-index: 50;
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 14px 18px;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), transparent);
+  background: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);
   pointer-events: none;
 }
 
-.brand {
-  font-size: 1.1rem;
-  font-weight: 800;
-  color: #f8e3a3;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+.app-title {
+  font-family: 'Cairo', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #f6d365;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.6);
 }
 
-.hint {
+.scroll-hint {
+  font-family: 'Cairo', sans-serif;
   font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.75);
-  background: rgba(255, 255, 255, 0.12);
-  padding: 4px 10px;
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(8px);
+  padding: 5px 12px;
   border-radius: 20px;
-  backdrop-filter: blur(6px);
+  color: #e2e8f0;
 }
 
-/* قائمة الريلز بنظام السحب الرأسي */
-.reels-feed {
-  height: 100vh;
+#reels-container {
   height: 100dvh;
-  width: 100%;
+  width: 100vw;
   overflow-y: scroll;
   scroll-snap-type: y mandatory;
   scroll-behavior: smooth;
 }
 
-.reels-feed::-webkit-scrollbar {
+#reels-container::-webkit-scrollbar {
   display: none;
 }
 
-.reel-slide {
+/* بطاقة الريل */
+.reel-card {
   position: relative;
-  height: 100vh;
   height: 100dvh;
-  width: 100%;
+  width: 100vw;
   scroll-snap-align: start;
   scroll-snap-stop: always;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  user-select: none;
+  padding: 72px 18px 28px 18px;
 }
 
-/* الخلفيات المتحركة الجاهزة */
-.reel-bg {
+/* الخلفية الحية المتحركة */
+.live-bg {
   position: absolute;
-  inset: 0;
-  background-size: 260% 260%;
-  animation: gradientMove 14s ease infinite;
-  z-index: 1;
+  inset: -40%;
+  background-size: 250% 250%;
+  animation: liveFlow 14s ease-in-out infinite alternate;
+  z-index: 0;
 }
 
-.reel-bg::after {
+.live-bg::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.55));
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.08), transparent 45%),
+              radial-gradient(circle at 75% 70%, rgba(246,211,101,0.09), transparent 50%);
+  animation: pulseGlow 8s ease-in-out infinite alternate;
 }
 
-@keyframes gradientMove {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+@keyframes liveFlow {
+  0% { transform: translate(0%, 0%) scale(1) rotate(0deg); }
+  50% { transform: translate(4%, -3%) scale(1.08) rotate(3deg); }
+  100% { transform: translate(-4%, 3%) scale(1.04) rotate(-3deg); }
 }
 
-.theme-night   { background-image: linear-gradient(135deg, #090d1f, #162447, #1f4068, #0b132b); }
-.theme-gold    { background-image: linear-gradient(135deg, #1b1208, #4a3214, #7c5321, #1e140a); }
-.theme-emerald { background-image: linear-gradient(135deg, #061a14, #0f3d2e, #1a5c45, #071e17); }
-.theme-dusk    { background-image: linear-gradient(135deg, #180c24, #38194f, #5c2751, #130b1e); }
-.theme-ocean   { background-image: linear-gradient(135deg, #071a2b, #0e3b5c, #185a7d, #061421); }
-.theme-desert  { background-image: linear-gradient(135deg, #24130c, #592c18, #8c4820, #1c0f0a); }
+@keyframes pulseGlow {
+  0% { opacity: 0.45; transform: scale(1); }
+  100% { opacity: 0.95; transform: scale(1.12); }
+}
 
-/* محتوى الآية */
+/* البرواز الداخلي للمحتوى */
 .reel-content {
   position: relative;
-  z-index: 5;
-  width: min(86%, 430px);
+  z-index: 2;
+  width: 100%;
+  max-width: 440px;
+  max-height: 78dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
   text-align: center;
-  padding: 28px 22px;
-  border-radius: 24px;
+  padding: 26px 22px 22px 68px; /* مساحة آمنة على الشمال عشان زراير المشاركة */
+  border-radius: 26px;
   background: rgba(0, 0, 0, 0.28);
-  border: 1px solid rgba(248, 227, 163, 0.25);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
 }
 
-.basmala-tag {
+.reel-badge {
   font-family: 'Amiri', serif;
-  font-size: 1rem;
-  color: #f8e3a3;
-  margin-bottom: 14px;
-  opacity: 0.9;
+  font-size: 1.15rem;
+  color: #f6d365;
+  margin-bottom: 12px;
+  opacity: 0.92;
 }
 
+/* نص الآية أو الحكمة */
 .ayah-text {
   font-family: 'Amiri', serif;
-  font-size: clamp(1.65rem, 6vw, 2.25rem);
-  line-height: 2.05;
-  font-weight: 700;
+  font-size: 1.85rem;
+  line-height: 1.95;
   color: #ffffff;
   text-shadow: 0 3px 14px rgba(0, 0, 0, 0.55);
-  margin-bottom: 20px;
+  overflow-y: auto;
+  max-height: 52dvh;
+  padding: 4px 6px;
+  width: 100%;
 }
 
-.reel-meta {
+.ayah-text.medium-text {
+  font-size: 1.48rem;
+  line-height: 1.85;
+}
+
+.ayah-text.long-text {
+  font-size: 1.22rem;
+  line-height: 1.75;
+}
+
+.ayah-text.wisdom-text {
+  font-family: 'Cairo', sans-serif;
+  font-size: 1.38rem;
+  line-height: 1.9;
+  font-weight: 600;
+}
+
+.ayah-text::-webkit-scrollbar {
+  width: 3px;
+}
+
+.ayah-text::-webkit-scrollbar-thumb {
+  background: rgba(246, 211, 101, 0.4);
+  border-radius: 4px;
+}
+
+/* شريط معلومات السورة والقارئ */
+.meta-pill {
+  margin-top: 16px;
   display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 8px;
+  padding: 9px 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: 'Cairo', sans-serif;
   font-size: 0.88rem;
-  color: #f8e3a3;
-  background: rgba(248, 227, 163, 0.12);
-  padding: 6px 14px;
-  border-radius: 999px;
+  color: #f8fafc;
 }
 
-/* أزرار التحكم الجانبية زي تيك توك */
+.meta-dot {
+  color: #f6d365;
+}
+
+.bg-counter {
+  margin-top: 8px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* الزراير الجانبية على الشمال */
 .side-actions {
   position: absolute;
   left: 14px;
-  bottom: 92px;
+  bottom: 95px;
   z-index: 10;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  align-items: center;
 }
 
 .action-btn {
@@ -162,147 +214,75 @@ html, body {
   gap: 5px;
   background: none;
   border: none;
-  color: #fff;
-  cursor: pointer;
+  color: #ffffff;
   font-family: 'Cairo', sans-serif;
+  font-size: 0.78rem;
+  cursor: pointer;
 }
 
 .action-icon {
-  width: 50px;
-  height: 50px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.35rem;
-  transition: transform 0.15s ease, background 0.2s ease;
+  font-size: 1.3rem;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+  transition: transform 0.2s;
 }
 
 .action-btn:active .action-icon {
   transform: scale(0.9);
 }
 
-.action-btn.share-primary .action-icon {
-  background: linear-gradient(135deg, #1b8a5a, #11613f);
-  border-color: rgba(248, 227, 163, 0.55);
-  box-shadow: 0 4px 16px rgba(27, 138, 90, 0.45);
+.action-icon.share-icon {
+  background: rgba(22, 163, 74, 0.75);
 }
 
-.action-label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
-}
-
-/* أيقونة التشغيل في النص */
 .play-indicator {
   position: absolute;
-  z-index: 8;
-  width: 74px;
-  height: 74px;
-  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.8);
+  font-size: 3rem;
   background: rgba(0, 0, 0, 0.55);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2rem;
-  color: #f8e3a3;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-
-.reel-slide.paused .play-indicator {
-  opacity: 1;
-}
-
-/* شاشة تجهيز الفيديو */
-.export-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  background: rgba(0, 0, 0, 0.82);
-  backdrop-filter: blur(8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-
-.export-overlay.hidden {
-  display: none;
-}
-
-.export-box {
-  width: min(92%, 340px);
-  background: #141a29;
-  border: 1px solid rgba(248, 227, 163, 0.25);
-  border-radius: 20px;
-  padding: 26px 20px;
-  text-align: center;
-}
-
-.spinner {
-  width: 42px;
-  height: 42px;
-  border: 4px solid rgba(248, 227, 163, 0.2);
-  border-top-color: #f8e3a3;
+  width: 78px;
+  height: 78px;
   border-radius: 50%;
-  margin: 0 auto 14px;
-  animation: spin 0.9s linear infinite;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.25s ease;
+  z-index: 20;
 }
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
+.play-indicator.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
 }
 
-.progress-track {
-  width: 100%;
-  height: 8px;
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 999px;
-  overflow: hidden;
-  margin: 14px 0 16px;
-}
-
-.progress-fill {
-  width: 0%;
-  height: 100%;
-  background: linear-gradient(90deg, #1b8a5a, #f8e3a3);
-  transition: width 0.2s linear;
-}
-
-.cancel-btn {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-  border: none;
-  padding: 8px 22px;
-  border-radius: 12px;
-  font-family: 'Cairo', sans-serif;
-  cursor: pointer;
-}
-
+/* إشعار سريع */
 .toast {
   position: fixed;
   bottom: 24px;
   left: 50%;
-  transform: translateX(-50%) translateY(20px);
-  background: rgba(15, 23, 42, 0.94);
-  color: #f8e3a3;
-  border: 1px solid rgba(248, 227, 163, 0.35);
-  padding: 10px 18px;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  z-index: 60;
-  opacity: 0;
-  pointer-events: none;
-  transition: all 0.25s ease;
+  transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.92);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 24px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.88rem;
+  z-index: 100;
+  border: 1px solid rgba(246, 211, 101, 0.35);
+  transition: opacity 0.3s;
 }
 
-.toast.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
+.hidden {
+  display: none !important;
 }
