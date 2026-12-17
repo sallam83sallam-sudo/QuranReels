@@ -3,23 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ريلز القرآن</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+  <title>ريلز القرآن والحِكم</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=20" />
 </head>
 <body>
-
   <header class="top-header">
-    <div class="app-title">✨ ريلز القرآن</div>
-    <div class="scroll-hint">اسحب لأعلى للمزيد</div>
+    <div class="header-row">
+      <div class="app-title">✨ ريلز القرآن</div>
+      <div class="scroll-hint">اسحب لأعلى للمزيد</div>
+    </div>
+    <nav class="category-tabs" id="category-tabs">
+      <button class="tab-btn active" data-tab="quran" type="button">📖 آيات</button>
+      <button class="tab-btn" data-tab="wisdom" type="button">💡 حِكم</button>
+      <button class="tab-btn" data-tab="kids" type="button">🧸 قصص أطفال</button>
+    </nav>
   </header>
 
   <main id="reels-container"></main>
 
+  <!-- نافذة المشاركة المباشرة للفيديو بدون حفظ في المعرض -->
+  <div id="share-modal" class="share-modal hidden">
+    <div class="share-modal-card">
+      <div class="share-modal-title">🎬 الفيديو جاهز للمشاركة!</div>
+      <p class="share-modal-desc">اضغط بالأسفل لمشاركته مباشرة على فيسبوك أو تيك توك بدون ما يملى ذاكرة الموبايل.</p>
+      <button id="btn-native-share" class="modal-btn primary" type="button">📤 مشاركة على فيسبوك / تيك توك</button>
+      <button id="btn-fallback-save" class="modal-btn secondary" type="button">⬇️ حفظ في المعرض بدلاً من ذلك</button>
+      <button id="btn-close-modal" class="modal-btn close" type="button">إغلاق</button>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=20"></script>
 </body>
 </html>
