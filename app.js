@@ -544,7 +544,7 @@ async function generateReelFile(item, bg, videoUrl) {
       };
     });
 
-    recorder.start(1000);
+    recorder.start();
     if (audioCtx && audioCtx.state === 'suspended') await audioCtx.resume();
     if (audioSource) {
       audioSource.start(0);
