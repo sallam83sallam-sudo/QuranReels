@@ -8,15 +8,17 @@ const btnNativeShare = document.getElementById('btn-native-share');
 const btnFallbackSave = document.getElementById('btn-fallback-save');
 const btnCloseModal = document.getElementById('btn-close-modal');
 
-// 1. القراء
+// 1. القراء (تم تصحيح المنشاوي مجود + إضافة الطبلاوي ومصطفى إسماعيل)
 const RECITERS = [
+  { name: 'محمد صديق المنشاوي (مجود)', folder: 'Minshawy_Mujawwad_192kbps' },
+  { name: 'عبد الباسط عبد الصمد (مجود)', folder: 'Abdul_Basit_Mujawwad_128kbps' },
+  { name: 'محمد محمود الطبلاوي', folder: 'Mohammad_al_Tablaway_128kbps' },
+  { name: 'مصطفى إسماعيل', folder: 'Mustafa_Ismail_48kbps' },
+  { name: 'محمود خليل الحصري', folder: 'Husary_128kbps' },
   { name: 'فارس عباد', folder: 'Fares_Abbad_64kbps' },
   { name: 'ياسر الدوسري', folder: 'Yasser_Ad-Dussary_128kbps' },
-  { name: 'عبد الباسط عبد الصمد (مجود)', folder: 'Abdul_Basit_Mujawwad_128kbps' },
-  { name: 'محمد صديق المنشاوي (مجود)', folder: 'Minshawy_Mujawwad_128kbps' },
   { name: 'مشاري راشد العفاسي', folder: 'Alafasy_128kbps' },
   { name: 'ماهر المعيقلي', folder: 'MaherAlMuaiqly128kbps' },
-  { name: 'محمود خليل الحصري', folder: 'Husary_128kbps' },
   { name: 'سعود الشريم', folder: 'Saood_ash-Shuraym_128kbps' }
 ];
 
@@ -66,13 +68,13 @@ const WISDOM_ITEMS = [
   { text: 'الصبر ليس مجرد انتظار، بل هو كيف تحافظ على أخلاقك وجمال روحك أثناء الانتظار.', author: 'روائع الحِكم' }
 ];
 
-// 5. قسم قصص الأطفال (جاهز لإضافة ملفات صوتية وصور/فيديوهات مخصصة مستقبلاً)
+// 5. قسم قصص الأطفال التربوية
 const KIDS_STORIES = [
   {
     title: 'الأرنب الذكي والجزرة',
     text: 'وجد الأرنب الصغير «كريم» جزرة كبيرة في الغابة، لكنه لاحظ أن السلحفاة العجوز لم تجد طعامها. فكّر كريم للحظة، ثم قسّم الجزرة نصفين وأعطى السلحفاة نصفها. ابتسمت السلحفاة ودعت له، وشعر كريم أن طعم النصف الذي أكله كان ألذ من الجزرة كلها!',
     moral: 'العبرة: الكرم والمشاركة يملآن القلب سعادة ❤️',
-    audioUrls: [] // يمكن وضع رابط ملف MP3 للراوي هنا مستقبلاً
+    audioUrls: []
   },
   {
     title: 'العصفور الذي لم يستسلم',
@@ -102,16 +104,80 @@ let isLoadingMore = false;
 let isRecording = false;
 let pendingShareData = null;
 
+// متغيرات الدف الإسلامي الهادئ
+let liveDafCtx = null;
+let liveDafTimer = null;
+
 function showToast(msg, duration = 3200) {
   if (!toastEl) return;
   toastEl.textContent = msg;
   toastEl.classList.remove('hidden');
   clearTimeout(toastEl._t);
-  toastEl._t = setTimeout(() => toastEl.classList.add('hidden'), duration);
+  if (duration > 0) {
+    toastEl._t = setTimeout(() => toastEl.classList.add('hidden'), duration);
+  }
 }
 
 function pad3(n) {
   return String(n).padStart(3, '0');
+}
+
+// محرك الدف الإسلامي الهادئ (دُم - تَك) يعمل بدون إنترنت ويدمج مع الفيديو
+function triggerDafHit(ctx, dest, time, type) {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  if (type === 'dum') {
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(112, time);
+    osc.frequency.exponentialRampToValueAtTime(52, time + 0.24);
+    gain.gain.setValueAtTime(0.32, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.32);
+    osc.connect(gain);
+    gain.connect(dest);
+    osc.start(time);
+    osc.stop(time + 0.34);
+  } else {
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(290, time);
+    osc.frequency.exponentialRampToValueAtTime(140, time + 0.08);
+    gain.gain.setValueAtTime(0.14, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.11);
+    osc.connect(gain);
+    gain.connect(dest);
+    osc.start(time);
+    osc.stop(time + 0.12);
+  }
+}
+
+function startLiveDaf() {
+  stopLiveDaf();
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    liveDafCtx = new AudioCtx();
+    if (liveDafCtx.state === 'suspended') liveDafCtx.resume().catch(() => {});
+    // إيقاع دف هادئ وروحاني (دُم .. تَك .. دُم .. تَك تَك)
+    const pattern = ['dum', null, 'tak', null, 'dum', null, 'tak', 'tak'];
+    let step = 0;
+    const playStep = () => {
+      if (!liveDafCtx) return;
+      const hit = pattern[step % pattern.length];
+      if (hit) triggerDafHit(liveDafCtx, liveDafCtx.destination, liveDafCtx.currentTime, hit);
+      step++;
+    };
+    playStep();
+    liveDafTimer = setInterval(playStep, 430);
+  } catch {}
+}
+
+function stopLiveDaf() {
+  if (liveDafTimer) {
+    clearInterval(liveDafTimer);
+    liveDafTimer = null;
+  }
+  if (liveDafCtx) {
+    liveDafCtx.close().catch(() => {});
+    liveDafCtx = null;
+  }
 }
 
 async function getPixabayVideo(theme) {
@@ -121,7 +187,7 @@ async function getPixabayVideo(theme) {
       const res = await fetch(url);
       const data = await res.json();
       videoPool[theme.query] = (data.hits || [])
-        .map(h => h.videos?.medium?.url || h.videos?.small?.url)
+        .map(h => h.videos?.small?.url || h.videos?.medium?.url)
         .filter(Boolean);
     } catch {
       videoPool[theme.query] = [];
@@ -139,7 +205,7 @@ async function fetchItemByTab(tab) {
       badge: '✦ حِكْمَةٌ وَأَثَرٌ ✦',
       text: w.text,
       surahName: w.author,
-      reciterName: 'تأمل وشارك الخير',
+      reciterName: 'إيقاع دف إسلامي هادئ',
       audioUrls: []
     };
   }
@@ -156,7 +222,6 @@ async function fetchItemByTab(tab) {
     };
   }
 
-  // القسم الافتراضي: آيات القرآن
   const clip = QURAN_CLIPS[Math.floor(Math.random() * QURAN_CLIPS.length)];
   const reciter = RECITERS[Math.floor(Math.random() * RECITERS.length)];
   const ayahsText = [];
@@ -185,6 +250,7 @@ async function fetchItemByTab(tab) {
 }
 
 function stopActiveAudio() {
+  stopLiveDaf();
   if (activeAudio) {
     activeAudio.pause();
     activeAudio.src = '';
@@ -198,6 +264,11 @@ function stopActiveAudio() {
 function playReelAudio(item, card) {
   stopActiveAudio();
   if (!item) return;
+
+  if (item.type === 'wisdom') {
+    startLiveDaf();
+    return;
+  }
 
   if (item.audioUrls && item.audioUrls.length) {
     let idx = 0;
@@ -217,12 +288,36 @@ function playReelAudio(item, card) {
     };
     playNext();
   } else if (item.type === 'kids' && 'speechSynthesis' in window) {
-    // قراءة صوتية تلقائية لقصص الأطفال لحين إضافة تسجيلاتك الخاصة
     const utter = new SpeechSynthesisUtterance(`${item.text}. ${item.surahName}`);
     utter.lang = 'ar-EG';
     utter.rate = 0.92;
     window.speechSynthesis.speak(utter);
   }
+}
+
+// تفريغ الفيديو من الرامات فوراً عند مغادرة الشاشة (الحل النهائي للكراش)
+function unloadVideoElement(vid) {
+  if (!vid) return;
+  vid.pause();
+  if (vid.hasAttribute('src')) {
+    vid.removeAttribute('src');
+    vid.load();
+  }
+}
+
+function loadAndPlayVideoElement(card) {
+  const vid = card?.querySelector('.bg-video');
+  const url = card?.dataset?.videoUrl;
+  if (!vid || !url) return;
+  if (vid.getAttribute('src') !== url) {
+    vid.setAttribute('src', url);
+    vid.load();
+  }
+  vid.play().catch(() => {});
+}
+
+function unloadAllBgVideos() {
+  document.querySelectorAll('.bg-video').forEach(unloadVideoElement);
 }
 
 async function loadVideoAsBlobUrl(url) {
@@ -251,22 +346,18 @@ async function buildMergedAudio(audioCtx, urls) {
   if (!buffers.length) return null;
 
   const sampleRate = buffers[0].sampleRate;
-  const channels = Math.max(...buffers.map(b => b.numberOfChannels));
   const totalLength = buffers.reduce((sum, b) => sum + b.length, 0);
-  const merged = audioCtx.createBuffer(channels, totalLength, sampleRate);
+  const merged = audioCtx.createBuffer(1, totalLength, sampleRate);
 
   let offset = 0;
   for (const buf of buffers) {
-    for (let ch = 0; ch < channels; ch++) {
-      const srcData = buf.getChannelData(Math.min(ch, buf.numberOfChannels - 1));
-      merged.getChannelData(ch).set(srcData, offset);
-    }
+    merged.getChannelData(0).set(buf.getChannelData(0), offset);
     offset += buf.length;
   }
   return merged;
 }
 
-// توليد ملف الفيديو كامل (بدون تقطيع لمنع مشكلة القص في فيسبوك)
+// توليد الفيديو بخفة فائقة وبدون كراش (مع دمج الدف لقسم الحكم)
 async function generateReelFile(item, bg, videoUrl) {
   if (typeof MediaRecorder === 'undefined') {
     showToast('متصفحك لا يدعم تسجيل الفيديو مباشرة');
@@ -279,17 +370,22 @@ async function generateReelFile(item, bg, videoUrl) {
 
   isRecording = true;
   stopActiveAudio();
-  showToast('جاري تجهيز الفيديو بالصوت والخلفية الطبيعية... ⏳', 25000);
+  unloadAllBgVideos();
+  showToast('جاري تحميل الصوت والخلفية... ⏳', 0);
+
+  let canvas = null;
+  let tempVideo = null;
+  let tempVideoUrl = null;
+  let audioCtx = null;
+  let recDafTimer = null;
 
   try {
-    const canvas = document.createElement('canvas');
-    canvas.width = 720;
-    canvas.height = 1280;
-    const ctx = canvas.getContext('2d');
+    canvas = document.createElement('canvas');
+    canvas.width = 540;
+    canvas.height = 960;
+    const ctx = canvas.getContext('2d', { alpha: false });
 
-    // 1. تحميل فيديو الخلفية الطبيعية كـ Blob
-    let tempVideo = null;
-    const tempVideoUrl = await loadVideoAsBlobUrl(videoUrl);
+    tempVideoUrl = await loadVideoAsBlobUrl(videoUrl);
     if (tempVideoUrl) {
       tempVideo = document.createElement('video');
       tempVideo.src = tempVideoUrl;
@@ -299,20 +395,27 @@ async function generateReelFile(item, bg, videoUrl) {
       await new Promise(resolve => {
         tempVideo.oncanplay = resolve;
         tempVideo.onerror = resolve;
-        setTimeout(resolve, 4500);
+        setTimeout(resolve, 3500);
       });
       await tempVideo.play().catch(() => {});
     }
 
-    // 2. تجهيز الصوت الكامل (الآية كاملة بدون قص)
-    let audioCtx = null;
     let audioSource = null;
     let audioTrack = null;
-    let durationMs = 7500;
+    let dafDest = null;
+    let durationMs = 7000;
 
-    if (item.audioUrls && item.audioUrls.length) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+
+    if (item.type === 'wisdom') {
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioCtx();
+        dafDest = audioCtx.createMediaStreamDestination();
+        audioTrack = dafDest.stream.getAudioTracks()[0];
+        durationMs = 7000;
+      } catch {}
+    } else if (item.audioUrls && item.audioUrls.length) {
+      try {
         audioCtx = new AudioCtx();
         const mergedBuffer = await buildMergedAudio(audioCtx, item.audioUrls);
         if (mergedBuffer) {
@@ -321,16 +424,14 @@ async function generateReelFile(item, bg, videoUrl) {
           audioSource.buffer = mergedBuffer;
           audioSource.connect(dest);
           audioTrack = dest.stream.getAudioTracks()[0];
-          // المدة الكاملة للتلاوة + 500 مللي ثانية أمان في النهاية
-          durationMs = Math.min(Math.max(mergedBuffer.duration * 1000 + 500, 5000), 35000);
+          durationMs = Math.min(Math.max(mergedBuffer.duration * 1000 + 350, 5000), 16000);
         }
       } catch {}
     }
 
-    // 3. تقسيم النص
     const bodyText = item.text;
     const fontFamily = item.type === 'quran' ? 'Amiri, Cairo, serif' : 'Cairo, sans-serif';
-    const fontSize = bodyText.length > 260 ? 30 : bodyText.length > 150 ? 38 : 46;
+    const fontSize = bodyText.length > 260 ? 23 : bodyText.length > 150 ? 29 : 35;
 
     function wrapText(text, maxWidth) {
       ctx.font = `bold ${fontSize}px ${fontFamily}`;
@@ -349,14 +450,14 @@ async function generateReelFile(item, bg, videoUrl) {
       if (line) lines.push(line);
       return lines;
     }
-    const lines = wrapText(bodyText, 600);
+    const lines = wrapText(bodyText, 460);
 
     function renderFrame() {
       let drewVideo = false;
       if (tempVideo && tempVideo.readyState >= 2) {
         try {
-          const vw = tempVideo.videoWidth || 720;
-          const vh = tempVideo.videoHeight || 1280;
+          const vw = tempVideo.videoWidth || 540;
+          const vh = tempVideo.videoHeight || 960;
           const scale = Math.max(canvas.width / vw, canvas.height / vh);
           const w = vw * scale;
           const h = vh * scale;
@@ -378,44 +479,42 @@ async function generateReelFile(item, bg, videoUrl) {
 
       ctx.textAlign = 'center';
       ctx.shadowColor = 'rgba(0, 0, 0, 0.94)';
-      ctx.shadowBlur = 14;
-      ctx.shadowOffsetY = 3;
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 2;
 
       ctx.fillStyle = '#f6d365';
-      ctx.font = `bold 38px ${fontFamily}`;
-      ctx.fillText(item.badge, 360, 220);
+      ctx.font = `bold 29px ${fontFamily}`;
+      ctx.fillText(item.badge, 270, 165);
 
       ctx.fillStyle = '#ffffff';
       ctx.font = `bold ${fontSize}px ${fontFamily}`;
       const lineHeight = fontSize * 1.75;
       const totalHeight = lines.length * lineHeight;
-      let y = 620 - totalHeight / 2;
+      let y = 470 - totalHeight / 2;
       for (const l of lines) {
-        ctx.fillText(l, 360, y);
+        ctx.fillText(l, 270, y);
         y += lineHeight;
       }
 
       ctx.fillStyle = '#f6d365';
-      ctx.font = 'bold 28px Cairo, sans-serif';
-      ctx.fillText(item.surahName, 360, 1050);
+      ctx.font = 'bold 22px Cairo, sans-serif';
+      ctx.fillText(item.surahName, 270, 795);
 
       ctx.fillStyle = '#f8fafc';
-      ctx.font = '24px Cairo, sans-serif';
-      ctx.fillText(item.reciterName, 360, 1098);
+      ctx.font = '19px Cairo, sans-serif';
+      ctx.fillText(item.reciterName, 270, 832);
 
       ctx.shadowBlur = 0;
       ctx.shadowOffsetY = 0;
     }
 
-    // رسم أول إطار قبل بدء التسجيل لضمان ترويسة سليمة لفيسبوك
     renderFrame();
 
-    const canvasStream = canvas.captureStream(30);
+    const canvasStream = canvas.captureStream(24);
     const tracks = [...canvasStream.getVideoTracks()];
     if (audioTrack) tracks.push(audioTrack);
     const combinedStream = new MediaStream(tracks);
 
-    // اختيار أفضل صيغة متوافقة مع فيسبوك بدون تقطيع
     const candidates = [
       'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
       'video/mp4;codecs=avc1',
@@ -424,7 +523,7 @@ async function generateReelFile(item, bg, videoUrl) {
       'video/webm'
     ];
     const mimeType = candidates.find(t => MediaRecorder.isTypeSupported(t)) || '';
-    const options = { videoBitsPerSecond: 2500000, audioBitsPerSecond: 128000 };
+    const options = { videoBitsPerSecond: 1200000, audioBitsPerSecond: 96000 };
     if (mimeType) options.mimeType = mimeType;
 
     const recorder = new MediaRecorder(combinedStream, options);
@@ -441,36 +540,74 @@ async function generateReelFile(item, bg, videoUrl) {
         const blob = new Blob(chunks, { type: finalType });
         const file = new File([blob], filename, { type: finalType });
         const url = URL.createObjectURL(blob);
-
-        if (tempVideoUrl) URL.revokeObjectURL(tempVideoUrl);
-        if (audioCtx) audioCtx.close().catch(() => {});
         resolve({ file, blob, url, filename });
       };
     });
 
-    // بدء التسجيل بدون timeslice (ملف واحد متماسك لفيسبوك)
-    recorder.start();
+    recorder.start(1000);
+    if (audioCtx && audioCtx.state === 'suspended') await audioCtx.resume();
     if (audioSource) {
-      if (audioCtx.state === 'suspended') await audioCtx.resume();
       audioSource.start(0);
+    } else if (dafDest && audioCtx) {
+      const pattern = ['dum', null, 'tak', null, 'dum', null, 'tak', 'tak'];
+      let step = 0;
+      const hitNow = () => {
+        const h = pattern[step % pattern.length];
+        if (h) triggerDafHit(audioCtx, dafDest, audioCtx.currentTime, h);
+        step++;
+      };
+      hitNow();
+      recDafTimer = setInterval(hitNow, 430);
     }
 
     const startTime = performance.now();
-    const timer = setInterval(() => {
-      renderFrame();
-      if (performance.now() - startTime >= durationMs) {
-        clearInterval(timer);
+    let lastDraw = 0;
+    let lastSecShown = -1;
+
+    function loop(now) {
+      const elapsed = now - startTime;
+      const remainingSec = Math.max(1, Math.ceil((durationMs - elapsed) / 1000));
+      if (remainingSec !== lastSecShown) {
+        lastSecShown = remainingSec;
+        showToast(`جاري التجهيز... متبقي ${remainingSec} ثواني ⏳`, 0);
+      }
+
+      if (now - lastDraw >= 41) {
+        renderFrame();
+        lastDraw = now;
+      }
+
+      if (elapsed < durationMs) {
+        requestAnimationFrame(loop);
+      } else {
+        if (recDafTimer) clearInterval(recDafTimer);
         if (audioSource) {
           try { audioSource.stop(); } catch {}
         }
-        if (tempVideo) tempVideo.pause();
         if (recorder.state !== 'inactive') recorder.stop();
       }
-    }, 33);
+    }
 
+    requestAnimationFrame(loop);
     return await resultPromise;
+  } catch {
+    showToast('حدث خطأ أثناء التجهيز، حاول مرة أخرى');
+    return null;
   } finally {
+    if (recDafTimer) clearInterval(recDafTimer);
+    if (tempVideo) {
+      tempVideo.pause();
+      tempVideo.removeAttribute('src');
+      tempVideo.load();
+    }
+    if (tempVideoUrl) URL.revokeObjectURL(tempVideoUrl);
+    if (audioCtx) audioCtx.close().catch(() => {});
+    if (canvas) {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
     isRecording = false;
+    loadAndPlayVideoElement(activeCard);
   }
 }
 
@@ -511,7 +648,6 @@ btnNativeShare.addEventListener('click', async () => {
     }
   }
 
-  // بديل تلقائي إذا لم يدعم المتصفح مشاركة الملفات
   triggerFileDownload(url, filename);
   closeShareModal();
 });
@@ -524,7 +660,7 @@ btnFallbackSave.addEventListener('click', () => {
 
 btnCloseModal.addEventListener('click', closeShareModal);
 
-// إنشاء بطاقة ريل
+// إنشاء بطاقة ريل (بدون تحميل الفيديو في الرامات إلا عند الظهور فقط)
 async function createReelCard(tab) {
   const pool = tab === 'kids' ? KIDS_THEMES : BG_THEMES;
   const theme = pool[Math.floor(Math.random() * pool.length)];
@@ -536,6 +672,7 @@ async function createReelCard(tab) {
   const card = document.createElement('section');
   card.className = 'reel-card';
   card.style.background = `linear-gradient(135deg, ${theme.colors[0]}, ${theme.colors[1]})`;
+  if (videoUrl) card.dataset.videoUrl = videoUrl;
 
   let textClass = '';
   if (item.type === 'wisdom') textClass = 'wisdom-text';
@@ -545,7 +682,7 @@ async function createReelCard(tab) {
 
   card.innerHTML = `
     <div class="live-bg"></div>
-    ${videoUrl ? `<video class="bg-video" src="${videoUrl}" autoplay muted loop playsinline></video>` : ''}
+    ${videoUrl ? `<video class="bg-video" muted loop playsinline preload="none"></video>` : ''}
     <div class="reel-content">
       <div class="reel-badge">${item.badge}</div>
       <div class="ayah-text ${textClass}">${item.text}</div>
@@ -578,7 +715,15 @@ async function createReelCard(tab) {
   const indicator = card.querySelector('.play-indicator');
   card.addEventListener('click', (e) => {
     if (e.target.closest('.side-actions')) return;
-    if (!activeAudio) {
+    if (item.type === 'wisdom') {
+      if (liveDafCtx) {
+        stopLiveDaf();
+        indicator.textContent = '⏸️';
+      } else {
+        startLiveDaf();
+        indicator.textContent = '🥁';
+      }
+    } else if (!activeAudio) {
       playReelAudio(item, card);
       indicator.textContent = '🔊';
     } else if (activeAudio.paused) {
@@ -592,7 +737,6 @@ async function createReelCard(tab) {
     setTimeout(() => indicator.classList.remove('show'), 650);
   });
 
-  // مشاركة الفيديو مباشرة (فيسبوك / تيك توك) بدون حفظ في المعرض
   card.querySelector('.btn-share').addEventListener('click', async (e) => {
     e.stopPropagation();
     const res = await generateReelFile(item, theme, videoUrl);
@@ -605,7 +749,6 @@ async function createReelCard(tab) {
     shareModal.classList.remove('hidden');
   });
 
-  // حفظ في المعرض
   card.querySelector('.btn-download').addEventListener('click', async (e) => {
     e.stopPropagation();
     const res = await generateReelFile(item, theme, videoUrl);
@@ -614,7 +757,6 @@ async function createReelCard(tab) {
     setTimeout(() => URL.revokeObjectURL(res.url), 6000);
   });
 
-  // نسخ النص
   card.querySelector('.btn-copy').addEventListener('click', async (e) => {
     e.stopPropagation();
     await navigator.clipboard.writeText(`${item.text}\n(${item.surahName})`);
@@ -626,17 +768,22 @@ async function createReelCard(tab) {
 
 const observer = new IntersectionObserver((entries) => {
   for (const entry of entries) {
+    const card = entry.target;
+    const vid = card.querySelector('.bg-video');
     if (entry.isIntersecting) {
-      const card = entry.target;
       activeCard = card;
-      const vid = card.querySelector('.bg-video');
-      if (vid) vid.play().catch(() => {});
-      playReelAudio(card._item, card);
+      if (!isRecording) {
+        loadAndPlayVideoElement(card);
+        playReelAudio(card._item, card);
+      }
 
       const cards = [...reelsContainer.children];
       if (cards.indexOf(card) >= cards.length - 2 && !isLoadingMore) {
-        loadMoreReels(3, currentTab);
+        loadMoreReels(2, currentTab);
       }
+    } else {
+      // تفريغ الفيديو فوراً من الرامات بمجرد مغادرة الشاشة
+      unloadVideoElement(vid);
     }
   }
 }, { threshold: 0.65 });
@@ -653,7 +800,6 @@ async function loadMoreReels(count = 3, tab = currentTab) {
   isLoadingMore = false;
 }
 
-// التبديل بين الأقسام (آيات / حكم / قصص أطفال)
 tabsContainer.addEventListener('click', (e) => {
   const btn = e.target.closest('.tab-btn');
   if (!btn) return;
@@ -663,9 +809,10 @@ tabsContainer.addEventListener('click', (e) => {
   currentTab = nextTab;
   tabsContainer.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
   stopActiveAudio();
+  unloadAllBgVideos();
   reelsContainer.innerHTML = '';
   reelsContainer.scrollTop = 0;
-  loadMoreReels(4, currentTab);
+  loadMoreReels(3, currentTab);
 });
 
-loadMoreReels(4, currentTab);
+loadMoreReels(3, currentTab);
