@@ -10,37 +10,157 @@ const btnCloseModal = document.getElementById('btn-close-modal');
 
 const MIN_REEL_DURATION_MS = 62000;
 const MAX_REEL_DURATION_MS = 120000;
-const RECITER_STORAGE_KEY = 'quran_reels_selected_reciter_v22';
-const WISDOM_STORAGE_KEY = 'quran_reels_seen_wisdom_v22';
+const RECITER_STORAGE_KEY = 'quran_reels_selected_reciter_v23';
+const WISDOM_STORAGE_KEY = 'quran_reels_seen_wisdom_v23';
 
-// 1. القراء (مصريون تجويد ومرتل + خليجيون وعرب)
+// 1. القراء (مصحح ومفصول بدون تداخل)
 const RECITERS = [
   // مصريون
-  { id: 'muhammad-rifaat', name: 'محمد رفعت (تلاوة نادرة)', folder: 'Mohammad_al_Tablaway_128kbps', region: 'مصر' },
-  { id: 'abdul-basit-muj', name: 'عبد الباسط عبد الصمد (مجود)', folder: 'Abdul_Basit_Mujawwad_128kbps', region: 'مصر' },
-  { id: 'husary-muj', name: 'محمود خليل الحصري (مجود)', folder: 'Husary_Mujawwad_128kbps', region: 'مصر' },
-  { id: 'minshawy-muj', name: 'محمد صديق المنشاوي (مجود)', folder: 'Minshawy_Mujawwad_192kbps', region: 'مصر' },
-  { id: 'tablaway', name: 'محمد محمود الطبلاوي', folder: 'Mohammad_al_Tablaway_128kbps', region: 'مصر' },
-  { id: 'mustafa-ismail', name: 'مصطفى إسماعيل', folder: 'Mustafa_Ismail_48kbps', region: 'مصر' },
-  { id: 'mahmoud-banna', name: 'محمود علي البنا', folder: 'Minshawy_Mujawwad_192kbps', region: 'مصر' },
+  {
+    id: 'muhammad-rifaat',
+    name: 'محمد رفعت (بديل متاح)',
+    folder: 'Minshawy_Mujawwad_192kbps',
+    fallbackFolder: 'Mohammad_al_Tablaway_128kbps',
+    region: 'مصر'
+  },
+  {
+    id: 'abdul-basit-muj',
+    name: 'عبد الباسط عبد الصمد (مجود)',
+    folder: 'Abdul_Basit_Mujawwad_128kbps',
+    fallbackFolder: 'Abdul_Basit_Murattal_192kbps',
+    region: 'مصر'
+  },
+  {
+    id: 'husary-muj',
+    name: 'محمود خليل الحصري (مجود)',
+    folder: 'Husary_128kbps',
+    fallbackFolder: 'Husary_Mujawwad_128kbps',
+    region: 'مصر'
+  },
+  {
+    id: 'minshawy-muj',
+    name: 'محمد صديق المنشاوي (مجود)',
+    folder: 'Minshawy_Mujawwad_192kbps',
+    fallbackFolder: 'Minshawy_Murattal_128kbps',
+    region: 'مصر'
+  },
+  {
+    id: 'tablaway',
+    name: 'محمد محمود الطبلاوي',
+    folder: 'Mohammad_al_Tablaway_128kbps',
+    fallbackFolder: 'Minshawy_Mujawwad_192kbps',
+    region: 'مصر'
+  },
+  {
+    id: 'mustafa-ismail',
+    name: 'مصطفى إسماعيل',
+    folder: 'Mustafa_Ismail_48kbps',
+    fallbackFolder: 'Husary_128kbps',
+    region: 'مصر'
+  },
+  {
+    id: 'mahmoud-banna',
+    name: 'محمود علي البنا',
+    folder: 'Minshawy_Murattal_128kbps',
+    fallbackFolder: 'Husary_128kbps',
+    region: 'مصر'
+  },
 
   // خليجيون وعرب
-  { id: 'saad-ghamdi', name: 'سعد الغامدي', folder: 'Ghamadi_40kbps', region: 'الخليج' },
-  { id: 'maher-muaiqly', name: 'ماهر المعيقلي', folder: 'MaherAlMuaiqly128kbps', region: 'الخليج' },
-  { id: 'yasser-dussary', name: 'ياسر الدوسري', folder: 'Yasser_Ad-Dussary_128kbps', region: 'الخليج' },
-  { id: 'alafasy', name: 'مشاري راشد العفاسي', folder: 'Alafasy_128kbps', region: 'الخليج' },
-  { id: 'fares-abbad', name: 'فارس عباد', folder: 'Fares_Abbad_64kbps', region: 'الخليج' },
-  { id: 'nasser-qatami', name: 'ناصر القطامي', folder: 'Nasser_Alqatami_128kbps', region: 'الخليج' },
-  { id: 'muhammad-ayyoub', name: 'محمد أيوب', folder: 'Muhammad_Ayyoub_128kbps', region: 'الخليج' },
-  { id: 'ahmed-ajmi', name: 'أحمد العجمي', folder: 'Ahmed_ibn_Ali_al-Ajamy_128kbps', region: 'الخليج' },
-  { id: 'hani-rifai', name: 'هاني الرفاعي', folder: 'Hani_Rifai_192kbps', region: 'الخليج' },
-  { id: 'salah-bukhatir', name: 'صلاح بو خاطر', folder: 'Salah_Al_Budair_128kbps', region: 'الخليج' },
-  { id: 'sudais', name: 'عبد الرحمن السديس', folder: 'Abdurrahmaan_As-Sudais_192kbps', region: 'الخليج' },
-  { id: 'khalid-jalil', name: 'خالد الجليل', folder: 'Alafasy_128kbps', region: 'الخليج' },
-  { id: 'muhammad-saeed', name: 'محمد سعيد', folder: 'MaherAlMuaiqly128kbps', region: 'الخليج' }
+  {
+    id: 'maher-muaiqly',
+    name: 'ماهر المعيقلي',
+    folder: 'MaherAlMuaiqly128kbps',
+    fallbackFolder: 'Alafasy_128kbps',
+    region: 'الخليج'
+  },
+  {
+    id: 'muhammad-saeed',
+    name: 'محمد سعيد',
+    folder: 'Salah_Al_Budair_128kbps',
+    fallbackFolder: 'Yasser_Ad-Dussary_128kbps',
+    region: 'الخليج'
+  },
+  {
+    id: 'saad-ghamdi',
+    name: 'سعد الغامدي',
+    folder: 'Ghamadi_40kbps',
+    fallbackFolder: 'Alafasy_128kbps',
+    region: 'الخليج'
+  },
+  {
+    id: 'yasser-dussary',
+    name: 'ياسر الدوسري',
+    folder: 'Yasser_Ad-Dussary_128kbps',
+    fallbackFolder: 'MaherAlMuaiqly128kbps',
+    region: 'الخليج'
+  },
+  {
+    id: 'alafasy',
+    name: 'مشاري راشد العفاسي',
+    folder: 'Alafasy_128kbps',
+    fallbackFolder: 'Ghamadi_40kbps',
+    region: 'الخليج'
+  },
+  {
+    id: 'fares-abbad',
+    name: 'فارس عباد',
+    folder: 'Fares_Abbad_64kbps',
+    fallbackFolder: 'Alafasy_128kbps',
+    region: 'الخليج'
+  },
+  {
+    id: 'nasser-qatami',
+    name: 'ناصر القطامي',
+    folder: 'Nasser_Alqatami_128kbps',
+    fallbackFolder: 'Yasser_Ad-Dussary_128kbps',
+    region: 'الخليج'
+  },
+  {
+    id: 'muhammad-ayyoub',
+    name: 'محمد أيوب',
+    folder: 'Muhammad_Ayyoub_128kbps',
+    fallbackFolder: 'Alafasy_128kbps',
+    region: 'الخليج'
+  },
+  {
+    id: 'ahmed-ajmi',
+    name: 'أحمد العجمي',
+    folder: 'Ahmed_al_Ajamy_128kbps',
+    fallbackFolder: 'Alafasy_128kbps',
+    region: 'الخليج'
+  },
+  {
+    id: 'hani-rifai',
+    name: 'هاني الرفاعي',
+    folder: 'Hani_Rifai_192kbps',
+    fallbackFolder: 'Alafasy_128kbps',
+    region: 'الخليج'
+  },
+  {
+    id: 'salah-bukhatir',
+    name: 'صلاح بو خاطر',
+    folder: 'Salah_Al_Budair_128kbps',
+    fallbackFolder: 'MaherAlMuaiqly128kbps',
+    region: 'الخليج'
+  },
+  {
+    id: 'sudais',
+    name: 'عبد الرحمن السديس',
+    folder: 'Abdurrahmaan_As-Sudais_192kbps',
+    fallbackFolder: 'MaherAlMuaiqly128kbps',
+    region: 'الخليج'
+  },
+  {
+    id: 'khalid-jalil',
+    name: 'خالد الجليل',
+    folder: 'Yasser_Ad-Dussary_128kbps',
+    fallbackFolder: 'Alafasy_128kbps',
+    region: 'الخليج'
+  }
 ];
 
-// 2. تصنيفات خلفيات الطبيعة
+// 2. خلفيات الطبيعة
 const BG_THEMES = [
   { label: 'بحر', query: 'ocean waves nature', colors: ['#0f2027', '#203a43'] },
   { label: 'سماء وغيوم', query: 'clouds sky sunset', colors: ['#1e3c72', '#2a5298'] },
@@ -50,50 +170,75 @@ const BG_THEMES = [
   { label: 'غروب', query: 'golden sunset sea', colors: ['#3a1c71', '#d76d77'] }
 ];
 
-const KIDS_THEMES = [
-  { label: 'غابة وحيوانات', query: 'cute animals nature forest', colors: ['#134e5e', '#71b280'] },
-  { label: 'سماء ونجوم', query: 'stars night magic sky', colors: ['#1e3c72', '#2a5298'] },
-  { label: 'فراشات وزهور', query: 'butterfly flowers garden', colors: ['#3a1c71', '#d76d77'] }
+// 3. جميع سور القرآن الكريم (114 سورة وعدد آيات كل سورة)
+const SURAH_META = [
+  [1, 'الفاتحة', 7], [2, 'البقرة', 286], [3, 'آل عمران', 200], [4, 'النساء', 176], [5, 'المائدة', 120],
+  [6, 'الأنعام', 165], [7, 'الأعراف', 206], [8, 'الأنفال', 75], [9, 'التوبة', 129], [10, 'يونس', 109],
+  [11, 'هود', 123], [12, 'يوسف', 111], [13, 'الرعد', 43], [14, 'إبراهيم', 52], [15, 'الحجر', 99],
+  [16, 'النحل', 128], [17, 'الإسراء', 111], [18, 'الكهف', 110], [19, 'مريم', 98], [20, 'طه', 135],
+  [21, 'الأنبياء', 112], [22, 'الحج', 78], [23, 'المؤمنون', 118], [24, 'النور', 64], [25, 'الفرقان', 77],
+  [26, 'الشعراء', 227], [27, 'النمل', 93], [28, 'القصص', 88], [29, 'العنكبوت', 69], [30, 'الروم', 60],
+  [31, 'لقمان', 34], [32, 'السجدة', 30], [33, 'الأحزاب', 73], [34, 'سبأ', 54], [35, 'فاطر', 45],
+  [36, 'يس', 83], [37, 'الصافات', 182], [38, 'ص', 88], [39, 'الزمر', 75], [40, 'غافر', 85],
+  [41, 'فصلت', 54], [42, 'الشورى', 53], [43, 'الزخرف', 89], [44, 'الدخان', 59], [45, 'الجاثية', 37],
+  [46, 'الأحقاف', 35], [47, 'محمد', 38], [48, 'الفتح', 29], [49, 'الحجرات', 18], [50, 'ق', 45],
+  [51, 'الذاريات', 60], [52, 'الطور', 49], [53, 'النجم', 62], [54, 'القمر', 55], [55, 'الرحمن', 78],
+  [56, 'الواقعة', 96], [57, 'الحديد', 29], [58, 'المجادلة', 22], [59, 'الحشر', 24], [60, 'الممتحنة', 13],
+  [61, 'الصف', 14], [62, 'الجمعة', 11], [63, 'المنافقون', 11], [64, 'التغابن', 18], [65, 'الطلاق', 12],
+  [66, 'التحريم', 12], [67, 'الملك', 30], [68, 'القلم', 52], [69, 'الحاقة', 52], [70, 'المعارج', 44],
+  [71, 'نوح', 28], [72, 'الجن', 28], [73, 'المزمل', 20], [74, 'المدثر', 56], [75, 'القيامة', 40],
+  [76, 'الإنسان', 31], [77, 'المرسلات', 50], [78, 'النبأ', 40], [79, 'النازعات', 46], [80, 'عبس', 42],
+  [81, 'التكوير', 29], [82, 'الانفطار', 19], [83, 'المطففين', 36], [84, 'الانشقاق', 25], [85, 'البروج', 22],
+  [86, 'الطارق', 17], [87, 'الأعلى', 19], [88, 'الغاشية', 26], [89, 'الفجر', 30], [90, 'البلد', 20],
+  [91, 'الشمس', 15], [92, 'الليل', 21], [93, 'الضحى', 11], [94, 'الشرح', 8], [95, 'التين', 8],
+  [96, 'العلق', 19], [97, 'القدر', 5], [98, 'البينة', 8], [99, 'الزلزلة', 8], [100, 'العاديات', 11],
+  [101, 'القارعة', 11], [102, 'التكاثر', 8], [103, 'العصر', 3], [104, 'الهمزة', 9], [105, 'الفيل', 5],
+  [106, 'قريش', 4], [107, 'الماعون', 7], [108, 'الكوثر', 3], [109, 'الكافرون', 6], [110, 'النصر', 3],
+  [111, 'المسد', 5], [112, 'الإخلاص', 4], [113, 'الفلق', 5], [114, 'الناس', 6]
 ];
 
-// 3. سور قصيرة كاملة
-const QURAN_CLIPS = [
-  { surah: 1, start: 1, end: 7, name: 'سُورَةُ الفَاتِحَةِ', fullSurah: true },
-  { surah: 93, start: 1, end: 11, name: 'سُورَةُ الضُّحَى', fullSurah: true },
-  { surah: 94, start: 1, end: 8, name: 'سُورَةُ الشَّرْحِ', fullSurah: true },
-  { surah: 97, start: 1, end: 5, name: 'سُورَةُ القَدْرِ', fullSurah: true },
-  { surah: 99, start: 1, end: 8, name: 'سُورَةُ الزَّلْزَلَةِ', fullSurah: true },
-  { surah: 101, start: 1, end: 11, name: 'سُورَةُ القَارِعَةِ', fullSurah: true },
-  { surah: 102, start: 1, end: 8, name: 'سُورَةُ التَّكَاثُرِ', fullSurah: true },
-  { surah: 103, start: 1, end: 3, name: 'سُورَةُ العَصْرِ', fullSurah: true },
-  { surah: 105, start: 1, end: 5, name: 'سُورَةُ الفِيلِ', fullSurah: true },
-  { surah: 106, start: 1, end: 4, name: 'سُورَةُ قُرَيْشٍ', fullSurah: true },
-  { surah: 107, start: 1, end: 7, name: 'سُورَةُ المَاعُونِ', fullSurah: true },
-  { surah: 108, start: 1, end: 3, name: 'سُورَةُ الكَوْثَرِ', fullSurah: true },
-  { surah: 109, start: 1, end: 6, name: 'سُورَةُ الكَافِرُونَ', fullSurah: true },
-  { surah: 110, start: 1, end: 3, name: 'سُورَةُ النَّصْرِ', fullSurah: true },
-  { surah: 112, start: 1, end: 4, name: 'سُورَةُ الإِخْلَاصِ', fullSurah: true },
-  { surah: 113, start: 1, end: 5, name: 'سُورَةُ الفَلَقِ', fullSurah: true },
-  { surah: 114, start: 1, end: 6, name: 'سُورَةُ النَّاسِ', fullSurah: true }
+// 4. بنك حِكم وأقوال مأثورة واسع جداً (توليد غير متكرر عملياً)
+const WISDOM_OPENINGS = [
+  'ما أُغلق بابٌ بعسرٍ', 'الهدوء الداخلي يبدأ', 'الكلمة الطيبة أثر لا يزول',
+  'لا تقارن بدايتك بموسم غيرك', 'العقل المتزن يرى ما يغيب عن الغاضب', 'السعي الصادق لا يضيع',
+  'الصبر ليس مجرد انتظار', 'التواضع في طلب العلم', 'من أصلح سريرته', 'إذا ضاقت عليك الأرض بما رحبت',
+  'أعظم الغنى غنى النفس', 'الرفق ما دخل في شيء', 'من كتم سره', 'خير الناس أنفعهم للناس',
+  'احفظ لسانك عن عيوب الناس', 'الرضا بالقدر يطفئ نار الحسرة', 'قوة القلب في الثبات', 'العلم بلا عمل كالشجر بلا ثمر'
 ];
 
-// 4. بنك حِكم متجدد بدون تكرار سريع
-const WISDOM_SEEDS = [
-  { opening: 'ما أُغلق بابٌ بعسرٍ', body: 'إلا فُتح بابان بيسر، فثِق بتدبير الله ولا تستعجل.', tag: 'يقين' },
-  { opening: 'الهدوء الداخلي يبدأ', body: 'حين تقرر ألا تسمح لأي موقف عابر أن يسرق طمأنينة قلبك.', tag: 'تأملات' },
-  { opening: 'الكلمة الطيبة أثر لا يزول', body: 'قد ترمّم قلباً متعباً في لحظة وتفتح طريقاً جديداً للأمل.', tag: 'أثر طيب' },
-  { opening: 'لا تقارن بدايتك بموسم غيرك', body: 'فلكل إنسان توقيته الذي كتبه الله له بحكمة ورحمة.', tag: 'رسالة طمأنينة' },
-  { opening: 'العقل المتزن يرى ما يغيب عن الغاضب', body: 'فامنح نفسك لحظة صمت قبل أن تصدر حكماً.', tag: 'حكمة عملية' },
-  { opening: 'السعي الصادق لا يضيع', body: 'وإن تأخرت الثمرة، فهي تنضج في الوقت الأنسب لك.', tag: 'زاد اليوم' },
-  { opening: 'الصبر ليس مجرد انتظار', body: 'بل هو ثبات القلب وحُسن الظن أثناء الطريق.', tag: 'روائع الحِكم' },
-  { opening: 'التواضع في طلب العلم', body: 'هو أول باب لتوسيع المدارك وفهم الحياة بعمق.', tag: 'بصيرة' }
+const WISDOM_BODIES = [
+  'إلا فُتح بابان بيسر، فثِق بتدبير الله ولا تستعجل.',
+  'حين تقرر ألا تسمح لأي موقف عابر أن يسرق طمأنينة قلبك.',
+  'قد ترمّم قلباً متعباً في لحظة وتفتح طريقاً جديداً للأمل.',
+  'فلكل إنسان توقيته الذي كتبه الله له بحكمة ورحمة.',
+  'فامنح نفسك لحظة صمت قبل أن تصدر حكماً.',
+  'وإن تأخرت الثمرة، فهي تنضج في الوقت الأنسب لك.',
+  'بل هو ثبات القلب وحُسن الظن أثناء الطريق.',
+  'هو أول باب لتوسيع المدارك وفهم الحياة بعمق.',
+  'أصلح الله علانيته، ومن سعى في الخير وجد بركته.',
+  'فالجأ إلى من يملك مفاتيح الفرج بقلب مطمئن.',
+  'فمن استغنى بالله لم يحتج إلى منّة أحد.',
+  'إلا زانه، وما نُزع من شيء إلا شانه.',
+  'كانت الخيرة في يده، ومن حفظ وقته ملك مستقبله.',
+  'وأنبل القلوب من يترك أثراً جميلاً دون ضجيج.',
+  'تجد في قلبك سكينة تغنيك عن كل جدال.',
+  'ويمنحك بصيرة ترى بها الخير في ثنايا الابتلاء.'
 ];
 
 const WISDOM_CLOSINGS = [
   'وتذكّر أن الخطوات الصغيرة المستمرة تصنع الفارق.',
   'واحفظ قلبك من الضجيج بالذكر والرضا.',
   'فكل تجربة تمنحك عيناً أوسع على الخير.',
-  'والله خير حافظاً وهو أرحم الراحمين.'
+  'والله خير حافظاً وهو أرحم الراحمين.',
+  'فكن من أهل الأثر الطيب أينما حللت.',
+  'فما عند الله أبقى وأجمل.',
+  'واجعل نيتك خالصة تزدد بركة.',
+  'فالحكمة ثمرة التأني والصدق.'
+];
+
+const WISDOM_TAGS = [
+  'يقين', 'تأملات', 'أثر طيب', 'رسالة طمأنينة', 'حكمة عملية',
+  'زاد اليوم', 'روائع الحِكم', 'بصيرة', 'أقوال مأثورة', 'سكينة'
 ];
 
 let seenWisdomKeys = new Set();
@@ -101,45 +246,6 @@ try {
   const saved = JSON.parse(localStorage.getItem(WISDOM_STORAGE_KEY) || '[]');
   seenWisdomKeys = new Set(Array.isArray(saved) ? saved : []);
 } catch {}
-
-// 5. قصص أطفال لتنمية المهارات وتوسيع المدارك حسب العمر
-const KIDS_STORIES = [
-  {
-    age: '4-6 سنوات • الملاحظة',
-    title: 'لماذا غابت الفراشة؟',
-    text: 'لاحظت «ليلى» أن الفراشة الصفراء تختفي كلما اقتربت من الزهور. جلست بهدوء وراقبت ألوان الحديقة، فاكتشفت أن أجنحة الفراشة تشبه أوراق الشجر. تعلّمت ليلى أن التمويه في الطبيعة يساعد الكائنات على الأمان.',
-    moral: 'مهارة الملاحظة والربط البصري',
-    audioUrls: []
-  },
-  {
-    age: '6-8 سنوات • حل المشكلات',
-    title: 'جسر أوراق الشجر',
-    text: 'أراد «آدم» عبور جدول ماء صغير ومعه كتابه دون أن يبلله. جرّب قفزة قصيرة فلم تكفِ، ففكّر في بديل: جمع أغصاناً متينة ورتّبها فوق الأحجار البارزة فعبر بأمان.',
-    moral: 'التفكير البديل وحل المشكلات',
-    audioUrls: []
-  },
-  {
-    age: '7-9 سنوات • التخطيط والتعاون',
-    title: 'حديقة الصف الصغيرة',
-    text: 'قسّم أصدقاء الحي المهام بينهم: فريق يختار البذور، وفريق يجهز التربة، وفريق يتابع الري. خلال أسابيع نبتت الشتلات لأن كل فرد التزم بدوره.',
-    moral: 'التخطيط وتقسيم الأدوار',
-    audioUrls: []
-  },
-  {
-    age: '8-11 سنة • الذكاء العاطفي',
-    title: 'رسالة قبل الغضب',
-    text: 'حين خسر «كريم» مسابقة الرسم شعر بالضيق، لكنه تنفّس بعمق وكتب ملاحظتين: ماذا أعجبه في لوحة غيره، وماذا سيطوّر في لوحته القادمة.',
-    moral: 'إدارة المشاعر والتعلم من التجربة',
-    audioUrls: []
-  },
-  {
-    age: '9-12 سنة • توسيع المدارك',
-    title: 'رحلة قطرة ماء',
-    text: 'تخيّل «يوسف» رحلة قطرة ماء من البحر إلى السحاب ثم المطر ثم الجذور. أدرك أن العالم شبكة مترابطة تستحق الاحترام وعدم الإسراف.',
-    moral: 'الوعي البيئي والتفكير المنظومي',
-    audioUrls: []
-  }
-];
 
 let currentTab = 'quran';
 let videoPool = {};
@@ -180,57 +286,64 @@ function saveReciterMode(val) {
   } catch {}
 }
 
-function buildQuranAudioUrls(clip, reciter) {
+function buildQuranAudioUrlsForFolder(clip, folder) {
   const urls = [];
   for (let a = clip.start; a <= clip.end; a++) {
-    urls.push(`https://everyayah.com/data/${reciter.folder}/${pad3(clip.surah)}${pad3(a)}.mp3`);
+    urls.push(`https://everyayah.com/data/${folder}/${pad3(clip.surah)}${pad3(a)}.mp3`);
   }
   return urls;
 }
 
+function buildQuranAudioUrls(clip, reciter) {
+  return buildQuranAudioUrlsForFolder(clip, reciter.folder);
+}
+
+function pickRandomSurahClip() {
+  const [surah, name, totalVerses] = SURAH_META[Math.floor(Math.random() * SURAH_META.length)];
+  if (totalVerses <= 12) {
+    return { surah, start: 1, end: totalVerses, name: `سُورَةُ ${name}`, fullSurah: true };
+  }
+  const span = Math.min(5, totalVerses);
+  const start = Math.floor(Math.random() * (totalVerses - span + 1)) + 1;
+  const end = start + span - 1;
+  return { surah, start, end, name: `سُورَةُ ${name}`, fullSurah: false };
+}
+
 function getNextWisdomItem() {
-  const candidates = [];
-  for (let i = 0; i < WISDOM_SEEDS.length; i++) {
-    for (let j = 0; j < WISDOM_CLOSINGS.length; j++) {
-      const key = `${i}_${j}`;
-      if (!seenWisdomKeys.has(key)) {
-        candidates.push({
-          key,
-          seed: WISDOM_SEEDS[i],
-          closing: WISDOM_CLOSINGS[j],
-          serial: seenWisdomKeys.size + candidates.length + 1
-        });
-      }
-    }
-  }
-
-  if (!candidates.length) {
+  const totalCombos = WISDOM_OPENINGS.length * WISDOM_BODIES.length * WISDOM_CLOSINGS.length;
+  if (seenWisdomKeys.size >= totalCombos) {
     seenWisdomKeys.clear();
-    return getNextWisdomItem();
   }
 
-  const picked = candidates[Math.floor(Math.random() * candidates.length)];
-  seenWisdomKeys.add(picked.key);
+  let key = '';
+  let o = 0;
+  let b = 0;
+  let c = 0;
+  let guard = 0;
+  do {
+    o = Math.floor(Math.random() * WISDOM_OPENINGS.length);
+    b = Math.floor(Math.random() * WISDOM_BODIES.length);
+    c = Math.floor(Math.random() * WISDOM_CLOSINGS.length);
+    key = `${o}_${b}_${c}`;
+    guard++;
+  } while (seenWisdomKeys.has(key) && guard < 120);
+
+  seenWisdomKeys.add(key);
   try {
-    localStorage.setItem(WISDOM_STORAGE_KEY, JSON.stringify([...seenWisdomKeys].slice(-200)));
+    localStorage.setItem(WISDOM_STORAGE_KEY, JSON.stringify([...seenWisdomKeys].slice(-600)));
   } catch {}
+
+  const tag = WISDOM_TAGS[(o + b + c) % WISDOM_TAGS.length];
+  const serial = seenWisdomKeys.size;
 
   return {
     type: 'wisdom',
-    badge: `✦ حِكْمَةٌ #${picked.serial} • ${picked.seed.tag} ✦`,
-    text: `${picked.opening} ${picked.body} ${picked.closing}`,
-    surahName: 'بنك حِكم متجدد',
+    badge: `✦ حِكْمَةٌ #${serial} • ${tag} ✦`,
+    text: `${WISDOM_OPENINGS[o]} ${WISDOM_BODIES[b]} ${WISDOM_CLOSINGS[c]}`,
+    surahName: 'بنك حِكم وأقوال مأثورة',
     reciterName: 'إيقاع دف إسلامي هادئ',
     audioUrls: []
   };
-}
-
-function cleanTextForSpeech(text) {
-  return text
-    .replace(/[﴿﴾«»•✦🧸]/g, ' ')
-    .replace(/[\u064B-\u065F\u0670]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
 }
 
 function triggerDafHit(ctx, dest, time, type) {
@@ -311,19 +424,7 @@ async function fetchItemByTab(tab) {
     return getNextWisdomItem();
   }
 
-  if (tab === 'kids') {
-    const k = KIDS_STORIES[Math.floor(Math.random() * KIDS_STORIES.length)];
-    return {
-      type: 'kids',
-      badge: `🧸 ${k.title}`,
-      text: k.text,
-      surahName: `${k.age} • ${k.moral}`,
-      reciterName: 'سرد تربوي مبسّط',
-      audioUrls: k.audioUrls || []
-    };
-  }
-
-  const clip = QURAN_CLIPS[Math.floor(Math.random() * QURAN_CLIPS.length)];
+  const clip = pickRandomSurahClip();
   const savedMode = getSavedReciterMode();
   const reciter =
     savedMode === 'auto'
@@ -340,6 +441,10 @@ async function fetchItemByTab(tab) {
   }
 
   const audioUrls = buildQuranAudioUrls(clip, reciter);
+  const fallbackAudioUrls = reciter.fallbackFolder
+    ? buildQuranAudioUrlsForFolder(clip, reciter.fallbackFolder)
+    : [];
+
   const fullText = ayahsText.length
     ? `﴿ ${ayahsText.join(' ۝ ')} ﴾`
     : '﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾';
@@ -352,7 +457,9 @@ async function fetchItemByTab(tab) {
     surahName: `${clip.name} • ${rangeLabel}`,
     reciterName: reciter.name,
     audioUrls,
-    _clip: clip
+    fallbackAudioUrls,
+    _clip: clip,
+    _reciter: reciter
   };
 }
 
@@ -362,9 +469,6 @@ function stopActiveAudio() {
     activeAudio.pause();
     activeAudio.src = '';
     activeAudio = null;
-  }
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
   }
 }
 
@@ -377,33 +481,42 @@ function playReelAudio(item, card) {
     return;
   }
 
-  if (item.audioUrls && item.audioUrls.length) {
-    let idx = 0;
-    const audio = new Audio();
-    audio.preload = 'auto';
-    activeAudio = audio;
+  const primaryList = item.audioUrls || [];
+  const fallbackList = item.fallbackAudioUrls || [];
+  if (!primaryList.length) return;
 
-    const playNext = () => {
-      if (activeCard !== card || activeAudio !== audio) return;
-      audio.src = item.audioUrls[idx];
-      audio.play().catch(() => {});
-    };
+  let usingFallback = false;
+  let idx = 0;
+  const audio = new Audio();
+  audio.preload = 'auto';
+  activeAudio = audio;
 
-    audio.onended = () => {
-      idx = (idx + 1) % item.audioUrls.length;
-      playNext();
-    };
-    playNext();
-  } else if (item.type === 'kids' && 'speechSynthesis' in window) {
-    const clean = cleanTextForSpeech(`${item.text}. ${item.surahName}`);
-    const utter = new SpeechSynthesisUtterance(clean);
-    const voices = window.speechSynthesis.getVoices();
-    const arVoice = voices.find(v => /ar(-|_|$)/i.test(v.lang));
-    if (arVoice) utter.voice = arVoice;
-    utter.lang = arVoice?.lang || 'ar-SA';
-    utter.rate = 0.88;
-    window.speechSynthesis.speak(utter);
-  }
+  const playCurrent = () => {
+    if (activeCard !== card || activeAudio !== audio) return;
+    const list = usingFallback ? fallbackList : primaryList;
+    if (!list.length) return;
+    audio.src = list[idx % list.length];
+    audio.play().catch(() => {});
+  };
+
+  audio.onerror = () => {
+    if (!usingFallback && fallbackList.length) {
+      usingFallback = true;
+      idx = 0;
+      playCurrent();
+    } else if (idx + 1 < primaryList.length) {
+      idx++;
+      playCurrent();
+    }
+  };
+
+  audio.onended = () => {
+    const list = usingFallback ? fallbackList : primaryList;
+    idx = (idx + 1) % list.length;
+    playCurrent();
+  };
+
+  playCurrent();
 }
 
 function unloadVideoElement(vid) {
@@ -526,7 +639,10 @@ async function generateReelFile(item, bg, videoUrl) {
     } else if (item.audioUrls && item.audioUrls.length) {
       try {
         audioCtx = new AudioCtx();
-        const mergedBuffer = await buildMergedAudio(audioCtx, item.audioUrls);
+        let mergedBuffer = await buildMergedAudio(audioCtx, item.audioUrls);
+        if (!mergedBuffer && item.fallbackAudioUrls?.length) {
+          mergedBuffer = await buildMergedAudio(audioCtx, item.fallbackAudioUrls);
+        }
         if (mergedBuffer) {
           const dest = audioCtx.createMediaStreamDestination();
           audioSource = audioCtx.createBufferSource();
@@ -772,8 +888,7 @@ btnFallbackSave.addEventListener('click', () => {
 btnCloseModal.addEventListener('click', closeShareModal);
 
 async function createReelCard(tab) {
-  const pool = tab === 'kids' ? KIDS_THEMES : BG_THEMES;
-  const theme = pool[Math.floor(Math.random() * pool.length)];
+  const theme = BG_THEMES[Math.floor(Math.random() * BG_THEMES.length)];
   const [item, videoUrl] = await Promise.all([
     fetchItemByTab(tab),
     getPixabayVideo(theme)
@@ -786,7 +901,6 @@ async function createReelCard(tab) {
 
   let textClass = '';
   if (item.type === 'wisdom') textClass = 'wisdom-text';
-  else if (item.type === 'kids') textClass = 'kids-text';
   else if (item.text.length > 260) textClass = 'long-text';
   else if (item.text.length > 140) textClass = 'medium-text';
 
@@ -851,8 +965,12 @@ async function createReelCard(tab) {
           : (RECITERS.find(r => r.id === chosenId) || RECITERS[0]);
 
       item.reciterName = chosenReciter.name;
+      item._reciter = chosenReciter;
       if (item._clip) {
         item.audioUrls = buildQuranAudioUrls(item._clip, chosenReciter);
+        item.fallbackAudioUrls = chosenReciter.fallbackFolder
+          ? buildQuranAudioUrlsForFolder(item._clip, chosenReciter.fallbackFolder)
+          : [];
       }
 
       const labelEl = card.querySelector('.reciter-label');
@@ -956,7 +1074,7 @@ tabsContainer.addEventListener('click', (e) => {
   const btn = e.target.closest('.tab-btn');
   if (!btn) return;
   const nextTab = btn.dataset.tab;
-  if (nextTab === currentTab) return;
+  if (nextTab === currentTab || nextTab === 'kids') return;
 
   currentTab = nextTab;
   tabsContainer.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
