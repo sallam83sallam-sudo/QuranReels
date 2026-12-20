@@ -380,3 +380,31 @@ body {
 .hidden {
   display: none !important;
 }
+
+.wisdom-card-frame {
+  width: 100%;
+  padding: 18px 16px;
+  border-radius: 22px;
+  background: rgba(10, 15, 28, 0.56);
+  border: 1px solid var(--wisdom-accent, rgba(246, 211, 101, 0.55));
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+}
+
+.ayah-text.wisdom-text {
+  font-family: 'Amiri', 'Cairo', serif;
+  font-size: 1.48rem;
+  line-height: 1.95;
+  font-weight: 700;
+  color: var(--wisdom-color, #fef3c7);
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.95);
+}
+
+.wisdom-source {
+  margin-top: 10px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  opacity: 0.92;
+}
