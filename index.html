@@ -7,27 +7,31 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=27" />
+  <link rel="stylesheet" href="style.css?v=28" />
 </head>
 <body>
   <header class="top-header">
     <div class="header-row">
       <div class="app-title">✨ ريلز القرآن</div>
-      <div class="scroll-hint">اسحب لأعلى للمزيد</div>
+      <div class="duration-bar" id="duration-bar" aria-label="مدة الفيديو">
+        <button class="dur-btn active" data-sec="15" type="button">15ث</button>
+        <button class="dur-btn" data-sec="30" type="button">30ث</button>
+        <button class="dur-btn" data-sec="45" type="button">45ث</button>
+        <button class="dur-btn" data-sec="60" type="button">60ث</button>
+      </div>
     </div>
     <nav class="category-tabs" id="category-tabs">
       <button class="tab-btn active" data-tab="quran" type="button">📖 آيات</button>
       <button class="tab-btn" data-tab="wisdom" type="button">💡 حِكم</button>
-      
     </nav>
   </header>
 
   <main id="reels-container"></main>
 
-  <!-- نافذة المشاركة المباشرة للفيديو بدون حفظ في المعرض -->
+  <!-- نافذة المشاركة المباشرة للفيديو -->
   <div id="share-modal" class="share-modal hidden">
     <div class="share-modal-card">
-      <div class="share-modal-title">🎬 الفيديو جاهز للمشاركة!</div>
+      <div class="share-modal-title">🎬 الفيديو جاهز بجودة Full HD!</div>
       <p class="share-modal-desc">اضغط بالأسفل لمشاركته مباشرة على فيسبوك أو تيك توك بدون ما يملى ذاكرة الموبايل.</p>
       <button id="btn-native-share" class="modal-btn primary" type="button">📤 مشاركة على فيسبوك / تيك توك</button>
       <button id="btn-fallback-save" class="modal-btn secondary" type="button">⬇️ حفظ في المعرض بدلاً من ذلك</button>
@@ -35,9 +39,22 @@
     </div>
   </div>
 
-  <div id="toast" class="toast hidden"></div>
-<script src="library.js?v=27"></script>
-<script src="app.js?v=27"></script>
+  <!-- نافذة الهوكات الجاهزة والقابلة للنسخ والتطبيق -->
+  <div id="hooks-modal" class="share-modal hidden">
+    <div class="share-modal-card hooks-modal-card">
+      <div class="share-modal-title">🪝 هوكات جاهزة للنشر</div>
+      <p class="share-modal-desc">اضغط على أي هوك لتطبيقه على المقطع الحالي، أو انسخ الكابشن كامل بضغطة واحدة.</p>
+      <button id="btn-copy-full-caption" class="modal-btn primary" type="button">📋 نسخ الهوك الافتتاحي + النص + الختامي</button>
+      <div class="hooks-section-title">هوكات افتتاحية (أعلى المقطع)</div>
+      <div id="opening-hooks-list" class="hooks-list"></div>
+      <div class="hooks-section-title">هوكات ختامية (أسفل المقطع)</div>
+      <div id="closing-hooks-list" class="hooks-list"></div>
+      <button id="btn-close-hooks" class="modal-btn close" type="button">إغلاق</button>
+    </div>
+  </div>
 
+  <div id="toast" class="toast hidden"></div>
+  <script src="library.js?v=28"></script>
+  <script src="app.js?v=28"></script>
 </body>
 </html>
