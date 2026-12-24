@@ -618,44 +618,7 @@ async function createReelCard(tab) {
 
   card.querySelector('.btn-hooks')?.addEventListener('click', e => { e.stopPropagation(); openHooksModal(card); });
   card.querySelector('.btn-copy')?.addEventListener('click', async e => { e.stopPropagation(); await navigator.clipboard.writeText(buildFullCaption(item)); showToast('تم نسخ النص والهوكات ✅'); });
-card.querySelector('.btn-share')?.addEventListener('click', async e => {
-    e.stopPropagation();
-    const shareText = typeof buildFullCaption === 'function' ? buildFullCaption(item) : '';
-    const videoEl = card.querySelector('video.bg-video');
-    const videoSrc = videoEl?.currentSrc || videoEl?.src || item?.videoUrl || '';
 
-    // 1) لو في ملف فيديو مباشر متاح وجرب مشاركته كملف
-    if (videoSrc && navigator.share && navigator.canShare) {
-      try {
-        const res = await fetch(videoSrc, { mode: 'cors' });
-        if (res.ok) {
-          const blob = await res.blob();
-          const file = new File([blob], `SalamReel_${Date.now()}.mp4`, { type: blob.type || 'video/mp4' });
-          if (navigator.canShare({ files: [file] })) {
-            await navigator.share({ title: 'استوديو سَلَامْ', text: shareText, files: [file] });
-            showToast('✅ تمت مشاركة الفيديو!');
-            return;
-          }
-        }
-      } catch (err) {
-        if (err?.name === 'AbortError') return;
-      }
-    }
-
-    // 2) مشاركة نصية كـ fallback مضمون
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: 'استوديو سَلَامْ', text: shareText });
-        showToast('✅ تمت المشاركة!');
-        return;
-      } catch (err) {
-        if (err?.name === 'AbortError') return;
-      }
-    }
-
-    pendingShareData = { file: null, shareText, url: videoSrc || null, filename: `SalamReel_${Date.now()}.txt` };
-    shareModal?.classList.remove('hidden');
-  });
 
   card.querySelector('.btn-download')?.addEventListener('click', async e => {
     e.stopPropagation();
@@ -792,6 +755,7 @@ function getThemeStyle(theme) {
   return { pillFill: '#07223a', pillStroke: '#e6c16a', titleColor: '#f6d365', boxFill: '#ba9553', boxStroke: '#e4c47d', boxText: '#0a192f' };
 }
 
+.
 function renderPostFrame(ctx, w, h, animProgress = null) {
   ctx.direction = 'rtl';
   const entry = themeTemplates[currentPostTheme];
@@ -995,3 +959,39 @@ tabsContainer?.addEventListener('click', e => {
 
 updateDurationUI();
 loadMoreReels(3, currentTab);
+// === زرار صوت شاكر (سريع وجاهز للبودكاست) ===
+(function addShakirVoiceButton() {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = '🎙️ نسخ نص صوت شاكر (بودكاست)';
+  btn.style.cssText = 'display:block;width:100%;margin:10px 0;padding:12px;border-radius:12px;border:1px solid #f6d365;background:linear-gradient(135deg,#07223a,#133152);color:#f6d365;font-weight:bold;font-size:15px;cursor:pointer;';
+
+  btn.addEventListener('click', async () => {
+    const titleEl = document.querySelector('#inpPostTitle, #postTitle, #inpTitle');
+    const title = titleEl?.value?.trim() || '';
+    const boxes = (typeof inpBoxes !== 'undefined' && Array.isArray(inpBoxes))
+      ? inpBoxes.map(el => el?.value?.trim()).filter(Boolean)
+      : [];
+
+    const parts = [title, ...boxes].filter(Boolean);
+    if (!parts.length) {
+      if (typeof showToast === 'function') showToast('⚠️ اكتب نص البوست الأول');
+      return;
+    }
+
+    // تنسيق النص بوقفات هادية تناسب صوت شاكر
+    const podcastText = parts.join(' ... \n\n') + ' ...';
+    try {
+      await navigator.clipboard.writeText(podcastText);
+      if (typeof showToast === 'function') showToast('✅ تم نسخ النص بوقفات البودكاست! اختار صوت Shakir واعمل لصق');
+    } catch {
+      prompt('انسخ النص ده:', podcastText);
+    }
+    window.open('https://ttsmaker.com/', '_blank');
+  });
+
+  const target = document.querySelector('input[type="file"][accept*="audio"]')?.parentElement
+    || document.querySelector('#postCanvas')?.parentElement
+    || document.body;
+  target.appendChild(btn);
+})();
