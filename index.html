@@ -3,133 +3,116 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>استوديو سَلَامْ — ريلز وبوستات</title>
+  <title>استوديو سَلَامْ — ريلز القرآن والحِكم والبوستات</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=32" />
 </head>
 <body>
-  <header class="top-header">
-    <div class="header-row">
-      <div class="app-title">✨ استوديو سَلَامْ</div>
-      <div class="duration-bar" id="duration-bar" aria-label="مدة الفيديو">
-        <button class="dur-btn active" data-sec="15" type="button">15ث</button>
-        <button class="dur-btn" data-sec="30" type="button">30ث</button>
-        <button class="dur-btn" data-sec="45" type="button">45ث</button>
-        <button class="dur-btn" data-sec="60" type="button">60ث</button>
-      </div>
-    </div>
-    <nav class="category-tabs" id="category-tabs">
+  <header class="app-header">
+    <div class="brand">✨ استوديو سَلَامْ</div>
+    <nav id="category-tabs" class="tabs" aria-label="أقسام الاستوديو">
       <button class="tab-btn active" data-tab="quran" type="button">📖 آيات</button>
       <button class="tab-btn" data-tab="wisdom" type="button">💡 حِكم</button>
       <button class="tab-btn" data-tab="posts" type="button">🖼️ بوستات</button>
     </nav>
+    <div id="duration-bar" class="duration-bar" aria-label="مدة الفيديو">
+      <button class="dur-btn active" data-sec="15" type="button">15ث</button>
+      <button class="dur-btn" data-sec="30" type="button">30ث</button>
+      <button class="dur-btn" data-sec="45" type="button">45ث</button>
+      <button class="dur-btn" data-sec="60" type="button">60ث</button>
+    </div>
   </header>
 
-  <main id="reels-container"></main>
+  <main id="reels-container" class="reels-container"></main>
 
-  <!-- استوديو بوستات وفيديوهات الطبقات لصفحة سَلَامْ -->
   <section id="posts-studio" class="posts-studio hidden">
-    <div class="posts-wrapper">
-      <!-- اختيار نوع القالب -->
-      <div class="theme-switcher" id="post-theme-bar">
-        <button class="theme-pill active" data-theme="salam" type="button">🤍 طبطبة</button>
-        <button class="theme-pill" data-theme="ramadan-night" type="button">🌙 ليالي رمضان</button>
-        <button class="theme-pill" data-theme="ramadan-day" type="button">☀️ نهار رمضان</button>
-        <button class="theme-pill" data-theme="culture" type="button">💡 ثقافة</button>
+    <div id="post-theme-bar" class="post-theme-bar">
+      <button class="theme-pill active" data-theme="salam" type="button">✨ سَلَامْ</button>
+      <button class="theme-pill" data-theme="ramadan-night" type="button">🌙 ليالي رمضان</button>
+      <button class="theme-pill" data-theme="ramadan-day" type="button">☀️ نهار رمضان</button>
+      <button class="theme-pill" data-theme="culture" type="button">💡 ثقافة</button>
+    </div>
+
+    <div class="post-stage-wrap">
+      <canvas id="post-canvas" width="1080" height="1440"></canvas>
+      <div id="post-counter" class="post-counter">1 / 1 • بوست</div>
+    </div>
+
+    <div class="post-controls">
+      <div class="post-nav-row">
+        <button id="btn-post-prev" type="button">⬅️ السابق</button>
+        <button id="btn-post-random" type="button">🎲 عشوائي</button>
+        <button id="btn-post-next" type="button">التالي ➡️</button>
       </div>
 
-      <div class="post-top-bar">
-        <span id="post-counter" class="post-counter-badge">1 / 6 • طبطبة</span>
-        <div class="post-nav-btns">
-          <button id="btn-post-prev" class="mini-btn" type="button">⏮️ السابق</button>
-          <button id="btn-post-random" class="mini-btn" type="button">🎲 عشوائي</button>
-          <button id="btn-post-next" class="mini-btn" type="button">التالي ⏭️</button>
-        </div>
+      <label class="field-label">العنوان الرئيسي
+        <input id="inp-post-title" type="text" />
+      </label>
+
+      <div class="boxes-grid">
+        <input id="inp-box-0" type="text" placeholder="السطر 1" />
+        <input id="inp-box-1" type="text" placeholder="السطر 2" />
+        <input id="inp-box-2" type="text" placeholder="السطر 3" />
+        <input id="inp-box-3" type="text" placeholder="السطر 4" />
       </div>
 
-      <div class="post-canvas-box">
-        <canvas id="post-canvas"></canvas>
-      </div>
+      <label class="field-label">الكابشن والهاشتاجات
+        <textarea id="inp-post-caption" rows="3"></textarea>
+      </label>
 
-      <!-- شريط الصوت ومعاينة الطبقات المتحركة -->
-      <div class="post-audio-card">
-        <div class="audio-head-row">
-          <span class="audio-title">🔊 صوت الفيديو وحركة الطبقات</span>
-          <span id="voice-status-badge" class="voice-status">🥁 دف إسلامي تلقائي</span>
+      <div class="audio-studio-box">
+        <div class="audio-status-row">
+          <span id="voice-status-badge">🥁 دف إسلامي تلقائي</span>
+          <button id="btn-clear-voice" class="hidden" type="button">إزالة الصوت</button>
         </div>
-        <div class="audio-btn-grid">
-          <button id="btn-preview-anim" class="audio-mini-btn preview" type="button">▶️ معاينة الحركة</button>
-          <button id="btn-rec-voice" class="audio-mini-btn rec" type="button">🎤 سجّل بصوتك</button>
-          <label class="audio-mini-btn upload" for="post-audio-upload">🎙️ صوت جاهز MP3</label>
-          <input id="post-audio-upload" type="file" accept="audio/*" class="hidden" />
-        </div>
-        <div class="audio-opts-row">
-          <label class="mix-daf-label">
-            <input id="chk-mix-daf" type="checkbox" checked />
-            <span>دف خفيف في الخلفية مع الصوت</span>
+        <div class="audio-actions-row">
+          <button id="btn-preview-anim" type="button">▶️ معاينة الحركة</button>
+          <button id="btn-rec-voice" type="button">🎤 سجّل بصوتك</button>
+          <label class="file-btn">📁 رفع صوت
+            <input id="post-audio-upload" type="file" accept="audio/*" hidden />
           </label>
-          <button id="btn-clear-voice" class="clear-voice-btn hidden" type="button">✖️ إزالة الصوت</button>
+          <label class="file-btn">🖼️ قالب خارجي
+            <input id="post-template-upload" type="file" accept="image/*" hidden />
+          </label>
         </div>
+        <label class="mix-check">
+          <input id="chk-mix-daf" type="checkbox" checked />
+          دمج الدف الإسلامي بهدوء مع الصوت المخصص
+        </label>
       </div>
 
-      <!-- أزرار التصدير والمشاركة -->
-      <div class="post-export-bar">
-        <button id="btn-post-video-export" class="post-action-btn video-main" type="button">🎬 تصدير فيديو بالطبقات والصوت (HD)</button>
-        <button id="btn-post-share" class="post-action-btn primary" type="button">📤 مشاركة صورة</button>
-        <button id="btn-post-download" class="post-action-btn secondary" type="button">⬇️ حفظ صورة HD</button>
-        <button id="btn-post-copy-cap" class="post-action-btn gold" type="button">📋 نسخ الكابشن</button>
-        <label class="post-action-btn outline" for="post-template-upload">🖼️ قالب خارجي</label>
-        <input id="post-template-upload" type="file" accept="image/*" class="hidden" />
-      </div>
-
-      <!-- محرر النصوص الفوري -->
-      <div class="post-editor-card">
-        <div class="editor-head">✍️ تعديل النص أو كتابة بوست جديد فوراً</div>
-        <label class="field-label">العنوان الرئيسي (الطبقة الأولى)</label>
-        <input id="inp-post-title" class="editor-input" type="text" placeholder="اكتب العنوان هنا..." />
-
-        <label class="field-label">الطبقة 1 (الأقصر)</label>
-        <input id="inp-box-0" class="editor-input" type="text" placeholder="كلمتين أو 3 كلمات..." />
-
-        <label class="field-label">الطبقة 2</label>
-        <input id="inp-box-1" class="editor-input" type="text" placeholder="جملة قصيرة..." />
-
-        <label class="field-label">الطبقة 3</label>
-        <input id="inp-box-2" class="editor-input" type="text" placeholder="جملة متوسطة..." />
-
-        <label class="field-label">الطبقة 4 (الأطول)</label>
-        <input id="inp-box-3" class="editor-input" type="text" placeholder="جملة ختامية مريحة..." />
-
-        <label class="field-label">كابشن فيسبوك والهاشتاجات</label>
-        <textarea id="inp-post-caption" class="editor-textarea" rows="4" placeholder="الكابشن الجاهز للنسخ..."></textarea>
+      <div class="export-row">
+        <button id="btn-post-video-export" type="button">🎬 تصدير فيديو HD</button>
+        <button id="btn-post-download" type="button">⬇️ حفظ صورة</button>
+        <button id="btn-post-share" type="button">📤 مشاركة</button>
+        <button id="btn-post-copy-cap" type="button">📋 نسخ الكابشن</button>
       </div>
     </div>
   </section>
 
-  <!-- نافذة المشاركة المباشرة للفيديو -->
-  <div id="share-modal" class="share-modal hidden">
-    <div class="share-modal-card">
-      <div class="share-modal-title">🎬 الفيديو جاهز بجودة Full HD!</div>
-      <p class="share-modal-desc">اضغط بالأسفل لمشاركته مباشرة على فيسبوك أو تيك توك بدون ما يملى ذاكرة الموبايل.</p>
-      <button id="btn-native-share" class="modal-btn primary" type="button">📤 مشاركة على فيسبوك / تيك توك</button>
-      <button id="btn-fallback-save" class="modal-btn secondary" type="button">⬇️ حفظ في المعرض بدلاً من ذلك</button>
-      <button id="btn-close-modal" class="modal-btn close" type="button">إغلاق</button>
+  <div id="share-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>جاهز للمشاركة والحفظ</h3>
+      <p class="share-modal-desc">اختر مشاركة الملف مباشرة أو حفظه على جهازك بضغطة واحدة</p>
+      <div class="modal-actions">
+        <button id="btn-native-share" class="modal-btn primary" type="button">📤 مشاركة</button>
+        <button id="btn-fallback-save" class="modal-btn" type="button">⬇️ حفظ الملف</button>
+        <button id="btn-close-modal" class="modal-btn danger" type="button">إغلاق</button>
+      </div>
     </div>
   </div>
 
-  <!-- نافذة الهوكات الجاهزة والقابلة للنسخ والتطبيق -->
-  <div id="hooks-modal" class="share-modal hidden">
-    <div class="share-modal-card hooks-modal-card">
-      <div class="share-modal-title">🪝 هوكات جاهزة للنشر</div>
-      <p class="share-modal-desc">اضغط على أي هوك لتطبيقه على المقطع الحالي، أو انسخ الكابشن كامل بضغطة واحدة.</p>
-      <button id="btn-copy-full-caption" class="modal-btn primary" type="button">📋 نسخ الهوك الافتتاحي + النص + الختامي</button>
-      <div class="hooks-section-title">هوكات افتتاحية (أعلى المقطع)</div>
+  <div id="hooks-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card hooks-card">
+      <h3>هوكات المقطع والكابشن</h3>
+      <button id="btn-copy-full-caption" class="modal-btn primary full-w" type="button">📋 نسخ الكابشن كامل</button>
+      <div class="hooks-section-title">هوكات البداية (أعلى المقطع)</div>
       <div id="opening-hooks-list" class="hooks-list"></div>
-      <div class="hooks-section-title">هوكات ختامية (أسفل المقطع)</div>
+      <div class="hooks-section-title">هوكات الختام (أسفل المقطع)</div>
       <div id="closing-hooks-list" class="hooks-list"></div>
-      <button id="btn-close-hooks" class="modal-btn close" type="button">إغلاق</button>
+      <button id="btn-close-hooks" class="modal-btn danger full-w" type="button">إغلاق</button>
     </div>
   </div>
 
