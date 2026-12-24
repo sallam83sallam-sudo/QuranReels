@@ -995,3 +995,74 @@ loadMoreReels(3, currentTab);
     || document.body;
   target.appendChild(btn);
 })();
+// === إصلاح وتفعيل زرار الشير (موبايل ولابتوب) ===
+(function fixShareButtons() {
+  async function smartShare() {
+    // 1. سحب الكانفاس الظاهر حالياً (سواء بوست حِكم أو ريلز قرآن)
+    const canvases = Array.from(document.querySelectorAll('canvas'));
+    const activeCanvas = canvases.find(c => c.offsetParent !== null && c.width > 0) || canvases[0];
+
+    // 2. تجميع النص الموجود عشان ينزل مع البوست
+    const title = document.querySelector('#inpPostTitle, #postTitle, #inpTitle')?.value?.trim() || '';
+    const boxes = (typeof inpBoxes !== 'undefined' && Array.isArray(inpBoxes))
+      ? inpBoxes.map(el => el?.value?.trim()).filter(Boolean)
+      : [];
+    const shareText = [title, ...boxes].filter(Boolean).join('\n') || 'من استوديو سَلَامْ';
+
+    if (!activeCanvas) {
+      if (typeof showToast === 'function') showToast('⚠️ مفيش صورة جاهزة للمشاركة دلوقتي');
+      return;
+    }
+
+    activeCanvas.toBlob(async (blob) => {
+      if (!blob) {
+        if (typeof showToast === 'function') showToast('⚠️ تعذّر تجهيز الصورة');
+        return;
+      }
+
+      const file = new File([blob], `salam-${Date.now()}.png`, { type: 'image/png' });
+
+      // محاولة الشير المباشر (شغال على الموبايل)
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'سَلَامْ', text: shareText });
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return; // لو قفلت قائمة الشير بنفسك
+        }
+      }
+
+      // البديل الفوري (للابتوب أو لو المتصفح منع الشير): تحميل الصورة + نسخ النص
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `salam-${Date.now()}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      try { await navigator.clipboard.writeText(shareText); } catch {}
+      if (typeof showToast === 'function') {
+        showToast('✅ تم تحميل الصورة ونسخ النص! ارفعهم على فيسبوك دلوقتي');
+      } else {
+        alert('✅ تم تحميل الصورة ونسخ النص! ارفعهم على فيسبوك دلوقتي');
+      }
+    }, 'image/png');
+  }
+
+  // ربط كل زراير الشير الموجودة في الصفحة بالوظيفة الجديدة
+  const allBtns = Array.from(document.querySelectorAll('button'));
+  const shareBtns = allBtns.filter(b =>
+    /شير|مشاركة|share/i.test(b.textContent || '') || /share/i.test(b.id || '')
+  );
+
+  shareBtns.forEach(oldBtn => {
+    const newBtn = oldBtn.cloneNode(true);
+    oldBtn.parentNode.replaceChild(newBtn, oldBtn);
+    newBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      smartShare();
+    });
+  });
+})();
