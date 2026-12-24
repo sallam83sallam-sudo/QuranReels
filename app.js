@@ -899,23 +899,7 @@ document.getElementById('btn-post-download')?.addEventListener('click', async ()
 });
 document.getElementById('btn-post-share')?.addEventListener('click', async () => {
   stopPostPreview(); await renderCurrentPostCanvas(null);
-  postCanvas.toBlob(async blob => {
-    if (!blob) return;
-    const filename = `SalamPost_${currentPostTheme}_${Date.now()}.jpg`;
-    const file = new File([blob], filename, { type: 'image/jpeg' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: 'بوست سَلَامْ', text: inpPostCaption?.value || '' }); return; } catch {}
-    }
-    const url = URL.createObjectURL(blob); triggerFileDownload(url, filename); setTimeout(() => URL.revokeObjectURL(url), 4000);
-  }, 'image/jpeg', 0.95);
-});
-
-tabsContainer?.addEventListener('click', e => {
-  const btn = e.target.closest('.tab-btn'); if (!btn) return;
-  const nextTab = btn.dataset.tab; if (nextTab === currentTab) return;
-  currentTab = nextTab;
-  tabsContainer.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
-  stopActiveAudio(); stopPostPreview(); unloadAllBgVideos();
+  postCanvas.toBlob(async 
 
   if (currentTab === 'posts') {
     reelsContainer.classList.add('hidden'); durationBar.classList.add('hidden'); postsStudio.classList.remove('hidden');
