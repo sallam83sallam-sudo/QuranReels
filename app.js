@@ -755,7 +755,7 @@ function getThemeStyle(theme) {
   return { pillFill: '#07223a', pillStroke: '#e6c16a', titleColor: '#f6d365', boxFill: '#ba9553', boxStroke: '#e4c47d', boxText: '#0a192f' };
 }
 
-.
+
 function renderPostFrame(ctx, w, h, animProgress = null) {
   ctx.direction = 'rtl';
   const entry = themeTemplates[currentPostTheme];
