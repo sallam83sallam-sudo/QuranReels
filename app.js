@@ -584,6 +584,8 @@ async function createReelCard(tab) {
       <div class="closing-hook">${item.closingHook}</div>
     </div>
     <div class="side-actions">
+      <button class="action-btn btn-share" type="button"><span class="action-icon">📤</span><span>مشاركة</span></button>
+      <button class="action-btn btn-download" type="button"><span class="action-icon">⬇️</span><span>حفظ HD</span></button>
       <button class="action-btn btn-hooks" type="button"><span class="action-icon">🪝</span><span>هوكات</span></button>
       <button class="action-btn btn-copy" type="button"><span class="action-icon">📋</span><span>نسخ</span></button>
     </div>
@@ -616,6 +618,31 @@ async function createReelCard(tab) {
 
   card.querySelector('.btn-hooks')?.addEventListener('click', e => { e.stopPropagation(); openHooksModal(card); });
   card.querySelector('.btn-copy')?.addEventListener('click', async e => { e.stopPropagation(); await navigator.clipboard.writeText(buildFullCaption(item)); showToast('تم نسخ النص والهوكات ✅'); });
+card.querySelector('.btn-share')?.addEventListener('click', async e => {
+    e.stopPropagation();
+    const shareText = buildFullCaption(item);
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'استوديو سَلَامْ', text: shareText });
+        showToast('✅ تمت المشاركة!');
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    pendingShareData = { file: null, shareText, url: null, filename: `SalamReel_${Date.now()}.txt` };
+    shareModal?.classList.remove('hidden');
+  });
+
+  card.querySelector('.btn-download')?.addEventListener('click', e => {
+    e.stopPropagation();
+    const text = buildFullCaption(item);
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    triggerFileDownload(url, `SalamReel_${Date.now()}.txt`);
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  });
+
   return card;
 }
 
