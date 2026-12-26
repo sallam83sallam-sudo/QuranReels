@@ -780,6 +780,9 @@ async function prepareReelShare(card, mode = 'share') {
 
   if (blobUrl) {
     triggerFileDownload(blobUrl, filename);
-  } else {
-    const txtBlob = new Blob([shareText], { type: 'text/plain;charset=utf-8' });
-    const txt
+ } else {
+  const txtBlob = new Blob([shareText], { type: 'text/plain;charset=utf-8' });
+  const txtUrl = URL.createObjectURL(txtBlob);
+  triggerFileDownload(txtUrl, `SalamReel_${Date.now()}.txt`);
+  setTimeout(() => URL.revokeObjectURL(txtUrl), 4000);
+}
