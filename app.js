@@ -786,3 +786,4 @@ async function prepareReelShare(card, mode = 'share') {
   triggerFileDownload(txtUrl, `SalamReel_${Date.now()}.txt`);
   setTimeout(() => URL.revokeObjectURL(txtUrl), 4000);
 }
+}
