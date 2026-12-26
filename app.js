@@ -518,7 +518,63 @@ function triggerFileDownload(url, filename) {
   document.body.appendChild(a); a.click(); a.remove();
   showToast('✅ تم الحفظ بنجاح!');
 }
+async function prepareReelShare(card, mode = 'share') {
+  const item = card?._item;
+  if (!item) return;
 
+  const shareText = buildFullCaption(item);
+  const filename = `SalamReel_${Date.now()}.mp4`;
+  const videoEl = card.querySelector('video.bg-video');
+  const videoSrc = videoEl?.currentSrc || videoEl?.src || card?.dataset?.previewUrl || item?.videoUrl || '';
+
+  let file = null;
+  let blobUrl = '';
+
+  if (videoSrc) {
+    try {
+      const res = await fetch(videoSrc, { mode: 'cors' });
+      if (res.ok) {
+        const blob = await res.blob();
+        const type = blob.type || 'video/mp4';
+        file = new File([blob], filename, { type });
+        blobUrl = URL.createObjectURL(blob);
+      }
+    } catch (_) {}
+  }
+
+  if (pendingShareData?.url) {
+    URL.revokeObjectURL(pendingShareData.url);
+  }
+
+  pendingShareData = { file, shareText, url: blobUrl, filename };
+
+  // محاولة المشاركة المباشرة على الموبايل/المتصفحات الداعمة
+  if (mode === 'share' && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: 'استوديو سَلَامْ', text: shareText });
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+
+  // فتح المودال الجاهز في index.html كخيار بديل واضح
+  if (shareModal) {
+    shareModal.classList.remove('hidden');
+    return;
+  }
+
+  // fallback أخير: نسخ النص أو حفظه
+  try { await navigator.clipboard.writeText(shareText); } catch (_) {}
+  if (blobUrl) {
+    triggerFileDownload(blobUrl, filename);
+  } else {
+    const txtBlob = new Blob([shareText], { type: 'text/plain;charset=utf-8' });
+    const txtUrl = URL.createObjectURL(txtBlob);
+    triggerFileDownload(txtUrl, `SalamReel_${Date.now()}.txt`);
+    setTimeout(() => URL.revokeObjectURL(txtUrl), 4000);
+  }
+}
 function openHooksModal(card) {
   hooksModalCard = card;
   const item = card._item;
