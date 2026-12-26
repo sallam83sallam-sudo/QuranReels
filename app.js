@@ -618,7 +618,10 @@ async function createReelCard(tab) {
 
   card.querySelector('.btn-hooks')?.addEventListener('click', e => { e.stopPropagation(); openHooksModal(card); });
   card.querySelector('.btn-copy')?.addEventListener('click', async e => { e.stopPropagation(); await navigator.clipboard.writeText(buildFullCaption(item)); showToast('تم نسخ النص والهوكات ✅'); });
-
+card.querySelector('.btn-share')?.addEventListener('click', e => {
+  e.stopPropagation();
+  prepareReelShare(card, 'share');
+});
 
   card.querySelector('.btn-download')?.addEventListener('click', async e => {
     e.stopPropagation();
