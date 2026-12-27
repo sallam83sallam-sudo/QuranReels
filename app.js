@@ -15,8 +15,8 @@ const closingHooksList = document.getElementById('closing-hooks-list');
 const btnCopyFullCaption = document.getElementById('btn-copy-full-caption');
 const btnCloseHooks = document.getElementById('btn-close-hooks');
 
-const RECITER_STORAGE_KEY = 'quran_reels_reciter_v38';
-const WISDOM_STORAGE_KEY = 'quran_reels_wisdom_v38';
+const RECITER_STORAGE_KEY = 'quran_reels_reciter_v39';
+const WISDOM_STORAGE_KEY = 'quran_reels_wisdom_v39';
 const SHARE_DURATION_SEC = 15;
 
 const RECITERS = [
@@ -155,11 +155,6 @@ function getWisdomPool() {
   return Array.isArray(window.WISDOM_LIBRARY) && window.WISDOM_LIBRARY.length
     ? window.WISDOM_LIBRARY
     : DEFAULT_WISDOMS;
-}
-
-function getEffectiveDurationSec(type = currentTab) {
-  if (type === 'wisdom') return Math.max(30, Math.min(60, selectedDurationSec));
-  return selectedDurationSec;
 }
 
 function updateDurationUI() {
@@ -694,6 +689,51 @@ function renderPosterFallbackCanvas(card) {
   });
 }
 
+async function attachMergedAudioTrack(audioCtx, dest, item) {
+  const attachDaf = () => {
+    try {
+      const daf = createIslamicDafEngine(audioCtx, dest);
+      return { attached: true, cleanup: () => daf.stop() };
+    } catch (_) {
+      return { attached: false, cleanup: () => {} };
+    }
+  };
+
+  if (!audioCtx || !dest) return { attached: false, cleanup: () => {} };
+  if (item?.type === 'wisdom') return attachDaf();
+
+  const candidates = (item?.audioCandidates || []).flat().filter(Boolean);
+  const audioSrc = candidates[0] || '';
+  if (!audioSrc) return attachDaf();
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3500);
+  try {
+    const res = await fetch(audioSrc, { mode: 'cors', signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return attachDaf();
+
+    const arrBuf = await res.arrayBuffer();
+    const decoded = await audioCtx.decodeAudioData(arrBuf);
+    const src = audioCtx.createBufferSource();
+    src.buffer = decoded;
+    src.loop = true;
+    src.connect(dest);
+    src.start(0);
+
+    return {
+      attached: true,
+      cleanup: () => {
+        try { src.stop(); } catch (_) {}
+        try { src.disconnect(); } catch (_) {}
+      }
+    };
+  } catch (_) {
+    clearTimeout(timer);
+    return attachDaf();
+  }
+}
+
 async function buildMergedReelVideoBlob(card, durationSec = SHARE_DURATION_SEC) {
   const item = card?._item;
   const videoUrl = card?.dataset?.previewUrl || item?.videoUrl || '';
@@ -712,18 +752,7 @@ async function buildMergedReelVideoBlob(card, durationSec = SHARE_DURATION_SEC) 
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   let audioCtx = null;
   let dest = null;
-  let audioCleanup = () => {};
-  let audioAttached = false;
-
-  const attachDafFallback = () => {
-    try {
-      const daf = createIslamicDafEngine(audioCtx, dest);
-      audioCleanup = () => daf.stop();
-      audioAttached = true;
-    } catch (_) {
-      audioAttached = false;
-    }
-  };
+  let audioTrackInfo = { attached: false, cleanup: () => {} };
 
   try {
     audioCtx = new AudioCtx();
@@ -731,41 +760,12 @@ async function buildMergedReelVideoBlob(card, durationSec = SHARE_DURATION_SEC) 
       try { await audioCtx.resume(); } catch (_) {}
     }
     dest = audioCtx.createMediaStreamDestination();
-
-    if (item?.type === 'wisdom') {
-      attachDafFallback();
-    } else {
-      const candidates = (item?.audioCandidates || []).flat().filter(Boolean);
-      const audioSrc = candidates[0] || '';
-      if (audioSrc) {
-        const audioEl = new Audio();
-        audioEl.crossOrigin = 'anonymous';
-        audioEl.preload = 'auto';
-        audioEl.src = audioSrc;
-        const srcNode = audioCtx.createMediaElementSource(audioEl);
-        srcNode.connect(dest);
-        await audioEl.play().catch(() => { throw new Error('audio-play-blocked'); });
-        audioCleanup = () => {
-          audioEl.pause();
-          audioEl.removeAttribute('src');
-          audioEl.load();
-        };
-        audioAttached = true;
-      } else {
-        attachDafFallback();
-      }
-    }
+    audioTrackInfo = await attachMergedAudioTrack(audioCtx, dest, item);
   } catch (_) {
-    if (audioCtx && dest) attachDafFallback();
+    audioTrackInfo = { attached: false, cleanup: () => {} };
   }
 
   const canvasStream = canvas.captureStream(30);
-  const tracks = [
-    ...canvasStream.getVideoTracks(),
-    ...(audioAttached && dest ? dest.stream.getAudioTracks() : [])
-  ];
-  const combinedStream = new MediaStream(tracks);
-
   const mimeCandidates = [
     'video/webm;codecs=vp8,opus',
     'video/webm;codecs=vp9,opus',
@@ -773,33 +773,45 @@ async function buildMergedReelVideoBlob(card, durationSec = SHARE_DURATION_SEC) 
   ];
   const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
 
-  let recorder;
-  try {
-    recorder = mimeType
-      ? new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 4500000 })
-      : new MediaRecorder(combinedStream);
-  } catch (_) {
+  const startRecorderWithTracks = (tracks) => {
+    const stream = new MediaStream(tracks);
+    let rec;
     try {
-      recorder = new MediaRecorder(combinedStream);
+      rec = mimeType
+        ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 4500000 })
+        : new MediaRecorder(stream);
     } catch (_) {
-      audioCleanup();
-      safeVideo?.cleanup?.();
-      try { await audioCtx?.close(); } catch (_) {}
-      return { blob: null, audioAttached: false, reason: 'recorder-init-failed' };
+      rec = new MediaRecorder(stream);
     }
-  }
-
-  const chunks = [];
-  recorder.ondataavailable = (e) => {
-    if (e.data && e.data.size > 0) chunks.push(e.data);
+    const localChunks = [];
+    rec.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) localChunks.push(e.data);
+    };
+    const done = new Promise((resolve) => {
+      rec.onstop = () => {
+        const type = rec.mimeType || mimeType || 'video/webm';
+        resolve(new Blob(localChunks, { type }));
+      };
+    });
+    rec.start(500);
+    return { rec, done, localChunks };
   };
 
-  const recordingDone = new Promise((resolve) => {
-    recorder.onstop = () => {
-      const type = recorder.mimeType || mimeType || 'video/webm';
-      resolve(new Blob(chunks, { type }));
-    };
-  });
+  let session;
+  const audioTracks = audioTrackInfo.attached && dest ? dest.stream.getAudioTracks() : [];
+  try {
+    session = startRecorderWithTracks([...canvasStream.getVideoTracks(), ...audioTracks]);
+  } catch (_) {
+    try {
+      session = startRecorderWithTracks([...canvasStream.getVideoTracks()]);
+      audioTrackInfo.attached = false;
+    } catch (_) {
+      audioTrackInfo.cleanup();
+      safeVideo?.cleanup?.();
+      try { await audioCtx?.close(); } catch (_) {}
+      return { blob: null, audioAttached: false, reason: 'recorder-start-failed' };
+    }
+  }
 
   const words = item?.spokenWords?.length
     ? item.spokenWords
@@ -861,32 +873,22 @@ async function buildMergedReelVideoBlob(card, durationSec = SHARE_DURATION_SEC) 
     rafId = requestAnimationFrame(drawFrame);
   };
 
-  try {
-    recorder.start(500);
-  } catch (_) {
-    audioCleanup();
-    safeVideo?.cleanup?.();
-    try { await audioCtx?.close(); } catch (_) {}
-    return { blob: null, audioAttached: false, reason: 'recorder-start-failed' };
-  }
-
   drawFrame();
-
   await new Promise((r) => setTimeout(r, durationSec * 1000));
 
   cancelAnimationFrame(rafId);
-  try { recorder.requestData(); } catch (_) {}
-  try { recorder.stop(); } catch (_) {}
-  audioCleanup();
+  try { session.rec.requestData(); } catch (_) {}
+  try { session.rec.stop(); } catch (_) {}
+  audioTrackInfo.cleanup();
   safeVideo?.cleanup?.();
   try { await audioCtx?.close(); } catch (_) {}
 
   const blob = await Promise.race([
-    recordingDone,
-    new Promise((r) => setTimeout(() => r(new Blob(chunks, { type: 'video/webm' })), 2500))
+    session.done,
+    new Promise((r) => setTimeout(() => r(new Blob(session.localChunks, { type: 'video/webm' })), 2500))
   ]);
 
-  return { blob, audioAttached, reason: blob && blob.size > 5000 ? 'ok' : 'empty-blob' };
+  return { blob, audioAttached: audioTrackInfo.attached, reason: blob && blob.size > 5000 ? 'ok' : 'empty-blob' };
 }
 
 async function prepareReelShare(card, mode = 'share') {
@@ -917,8 +919,10 @@ async function prepareReelShare(card, mode = 'share') {
     reason = merged?.reason || 'unknown';
     if (merged?.blob && merged.blob.size > 5000) {
       audioAttached = merged.audioAttached;
-      filename = `SalamReel_15s_${Date.now()}.webm`;
-      file = new File([merged.blob], filename, { type: 'video/webm' });
+      const mime = merged.blob.type || 'video/webm';
+      const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+      filename = `SalamReel_15s_${Date.now()}.${ext}`;
+      file = new File([merged.blob], filename, { type: mime });
       blobUrl = URL.createObjectURL(merged.blob);
     }
   } catch (err) {
