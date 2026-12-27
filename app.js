@@ -18,6 +18,7 @@ const btnCloseHooks = document.getElementById('btn-close-hooks');
 const RECITER_STORAGE_KEY = 'quran_reels_reciter_v39';
 const WISDOM_STORAGE_KEY = 'quran_reels_wisdom_v39';
 const SHARE_DURATION_SEC = 15;
+const SALAM_BRAND_THEME = { label: 'سَلَامْ', query: 'calm nature', colors: ['#071526', '#0f2d4a'] };
 
 const RECITERS = [
   { id: 'alafasy', name: 'مشاري راشد العفاسي', folders: ['Alafasy_128kbps'], region: 'الخليج' },
@@ -269,7 +270,6 @@ function getNextWisdomItem() {
     theme: SALAM_BRAND_THEME,
     audioCandidates: []
   };
-}
 }
 
 function createIslamicDafEngine(ctx, destination) {
@@ -630,7 +630,7 @@ function drawWrappedText(ctx, text, x, startY, maxWidth, lineHeight, maxLines = 
 async function fetchCorsSafeVideoElement(url) {
   if (!url) return null;
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 3500);
+  const timeoutId = setTimeout(() => controller.abort(), 20000);
   try {
     const res = await fetch(url, { mode: 'cors', signal: controller.signal });
     clearTimeout(timeoutId);
@@ -661,7 +661,8 @@ function renderPosterFallbackCanvas(card) {
   canvas.width = 1080;
   canvas.height = 1920;
   const ctx = canvas.getContext('2d');
- drawSalamNavyGridBackground(ctx, canvas.width, canvas.height, card?._theme || SALAM_BRAND_THEME);
+  ctx.fillStyle = (card?._theme || SALAM_BRAND_THEME).colors[0];
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.textAlign = 'center';
   ctx.direction = 'rtl';
   ctx.fillStyle = '#fef3c7';
@@ -709,36 +710,31 @@ async function attachMergedAudioTrack(audioCtx, dest, item) {
   if (!audioCtx || !dest) return { attached: false, cleanup: () => {} };
   if (item?.type === 'wisdom') return attachDaf();
 
-  const candidates = (item?.audioCandidates || []).flat().filter(Boolean);
-  const audioSrc = candidates[0] || '';
-  if (!audioSrc) return attachDaf();
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 3500);
-  try {
-    const res = await fetch(audioSrc, { mode: 'cors', signal: controller.signal });
-    clearTimeout(timer);
-    if (!res.ok) return attachDaf();
-
-    const arrBuf = await res.arrayBuffer();
-    const decoded = await audioCtx.decodeAudioData(arrBuf);
-    const src = audioCtx.createBufferSource();
-    src.buffer = decoded;
-    src.loop = true;
-    src.connect(dest);
-    src.start(0);
-
-    return {
-      attached: true,
-      cleanup: () => {
-        try { src.stop(); } catch (_) {}
-        try { src.disconnect(); } catch (_) {}
-      }
-    };
-  } catch (_) {
-    clearTimeout(timer);
-    return attachDaf();
+  // كل الآيات بالترتيب، ولو قارئ فشل نجرب المجلد التالي. مفيش دف بدل التلاوة.
+  for (const urls of item?.audioCandidates || []) {
+    try {
+      const buffers = await Promise.all(urls.map(async (url) => {
+        const res = await fetch(url, { mode: 'cors', signal: AbortSignal.timeout(20000) });
+        if (!res.ok) throw new Error('audio');
+        return audioCtx.decodeAudioData(await res.arrayBuffer());
+      }));
+      let t = audioCtx.currentTime + 0.1;
+      const sources = buffers.map((buffer) => {
+        const src = audioCtx.createBufferSource();
+        src.buffer = buffer;
+        src.connect(dest);
+        src.start(t);
+        t += buffer.duration;
+        return src;
+      });
+      return {
+        attached: true,
+        duration: t - audioCtx.currentTime,
+        cleanup: () => sources.forEach((src) => { try { src.stop(); } catch (_) {} })
+      };
+    } catch (_) {}
   }
+  throw new Error('تعذر تحميل التلاوة');
 }
 
 async function buildMergedReelVideoBlob(card, durationSec = SHARE_DURATION_SEC) {
@@ -753,27 +749,31 @@ async function buildMergedReelVideoBlob(card, durationSec = SHARE_DURATION_SEC) 
     return { blob: null, audioAttached: false, reason: 'no-mediarecorder' };
   }
 
-  const safeVideo = await fetchCorsSafeVideoElement(videoUrl);
-  const videoEl = safeVideo?.vid || card?.querySelector('video.bg-video');
-
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   let audioCtx = null;
   let dest = null;
   let audioTrackInfo = { attached: false, cleanup: () => {} };
 
+  audioCtx = new AudioCtx();
+  audioCtx.resume().catch(() => {});
+  dest = audioCtx.createMediaStreamDestination();
+  const safeVideo = await fetchCorsSafeVideoElement(videoUrl);
+  const videoEl = safeVideo?.vid || null;
+  if (videoUrl && !videoEl) showToast('⚠️ خلفية الفيديو ما اتحملتش', 4000);
   try {
-    audioCtx = new AudioCtx();
-    if (audioCtx.state === 'suspended') {
-      try { await audioCtx.resume(); } catch (_) {}
-    }
-    dest = audioCtx.createMediaStreamDestination();
     audioTrackInfo = await attachMergedAudioTrack(audioCtx, dest, item);
-  } catch (_) {
-    audioTrackInfo = { attached: false, cleanup: () => {} };
+  } catch (err) {
+    safeVideo?.cleanup?.();
+    audioCtx.close().catch(() => {});
+    throw err;
   }
+  // الآيات تكمل للآخر من غير قطع
+  if (audioTrackInfo.duration) durationSec = audioTrackInfo.duration;
 
   const canvasStream = canvas.captureStream(30);
   const mimeCandidates = [
+    'video/mp4;codecs=avc1.42E01F,mp4a.40.2',
+    'video/mp4',
     'video/webm;codecs=vp8,opus',
     'video/webm;codecs=vp9,opus',
     'video/webm'
@@ -913,7 +913,7 @@ async function prepareReelShare(card, mode = 'share') {
   dlBtn?.classList.add('is-busy');
 
   const shareText = buildFullCaption(item);
-  showToast('⏳ جاري دمج الفيديو (15ث) بالصوت...', 17000);
+  showToast('⏳ جاري تجهيز الفيديو... سيب الشاشة مفتوحة', (selectedDurationSec + 5) * 1000);
 
   let file = null;
   let blobUrl = '';
@@ -922,7 +922,7 @@ async function prepareReelShare(card, mode = 'share') {
   let reason = 'init';
 
   try {
-    const merged = await buildMergedReelVideoBlob(card, SHARE_DURATION_SEC);
+    const merged = await buildMergedReelVideoBlob(card, selectedDurationSec);
     reason = merged?.reason || 'unknown';
     if (merged?.blob && merged.blob.size > 5000) {
       audioAttached = merged.audioAttached;
@@ -933,7 +933,7 @@ async function prepareReelShare(card, mode = 'share') {
       blobUrl = URL.createObjectURL(merged.blob);
     }
   } catch (err) {
-    reason = err?.name || 'merge-error';
+    reason = err?.message || 'merge-error';
   }
 
   if (!file) {
@@ -961,17 +961,7 @@ async function prepareReelShare(card, mode = 'share') {
     return;
   }
 
-  if (mode === 'share' && file && navigator.canShare && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: 'استوديو سَلَامْ', text: shareText });
-      showToast(audioAttached ? '✅ تمت المشاركة بالصوت' : '✅ تم إرسال الملف');
-      return;
-    } catch (err) {
-      showToast(`⚠️ لم تكتمل المشاركة المباشرة (${err?.name || 'share'})`, 4000);
-    }
-  } else if (mode === 'share') {
-    showToast(`⚠️ اختر الحفظ أو المشاركة من النافذة (${reason})`, 4000);
-  }
+  showToast(audioAttached ? '✅ الفيديو جاهز، دوس مشاركة' : `⚠️ الفيديو بالصوت ما اتعملش (${reason})`, 5000);
 
   if (shareModal) {
     shareModal.classList.remove('hidden');
