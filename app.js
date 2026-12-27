@@ -239,6 +239,16 @@ function pickRandomSurahClip() {
 
 function getNextWisdomItem() {
   const pool = getWisdomPool();
+  const useInfiniteComfort = Math.random() < 0.65;
+
+  if (useInfiniteComfort && typeof generateInfiniteComfortPost === 'function') {
+    const comfortItem = generateInfiniteComfortPost();
+    if (comfortItem) {
+      comfortItem.theme = SALAM_BRAND_THEME;
+      return comfortItem;
+    }
+  }
+
   if (seenWisdomIndices.size >= pool.length) seenWisdomIndices.clear();
   const remaining = [];
   for (let i = 0; i < pool.length; i++) if (!seenWisdomIndices.has(i)) remaining.push(i);
@@ -246,6 +256,7 @@ function getNextWisdomItem() {
   seenWisdomIndices.add(idx);
   try { localStorage.setItem(WISDOM_STORAGE_KEY, JSON.stringify([...seenWisdomIndices])); } catch {}
   const w = pool[idx];
+
   return {
     type: 'wisdom',
     badge: `✦ ${w.tag} ✦`,
@@ -255,8 +266,10 @@ function getNextWisdomItem() {
     surahName: w.source,
     reciterName: 'دف إسلامي هادئ',
     palette: WISDOM_PALETTES[idx % WISDOM_PALETTES.length],
+    theme: SALAM_BRAND_THEME,
     audioCandidates: []
   };
+}
 }
 
 function createIslamicDafEngine(ctx, destination) {
@@ -648,13 +661,7 @@ function renderPosterFallbackCanvas(card) {
   canvas.width = 1080;
   canvas.height = 1920;
   const ctx = canvas.getContext('2d');
-  const colors = card?._theme?.colors || ['#0f2027', '#203a43'];
-  const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-  grad.addColorStop(0, colors[0]);
-  grad.addColorStop(1, colors[1]);
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
+ drawSalamNavyGridBackground(ctx, canvas.width, canvas.height, card?._theme || SALAM_BRAND_THEME);
   ctx.textAlign = 'center';
   ctx.direction = 'rtl';
   ctx.fillStyle = '#fef3c7';
