@@ -15,8 +15,8 @@ const closingHooksList = document.getElementById('closing-hooks-list');
 const btnCopyFullCaption = document.getElementById('btn-copy-full-caption');
 const btnCloseHooks = document.getElementById('btn-close-hooks');
 
-const RECITER_STORAGE_KEY = 'quran_reels_reciter_v37';
-const WISDOM_STORAGE_KEY = 'quran_reels_wisdom_v37';
+const RECITER_STORAGE_KEY = 'quran_reels_reciter_v38';
+const WISDOM_STORAGE_KEY = 'quran_reels_wisdom_v38';
 const SHARE_DURATION_SEC = 15;
 
 const RECITERS = [
@@ -28,7 +28,7 @@ const RECITERS = [
   { id: 'fares-abbad', name: 'فارس عباد', folders: ['Fares_Abbad_64kbps', 'Alafasy_128kbps'], region: 'الخليج' },
   { id: 'muhammad-ayyoub', name: 'محمد أيوب', folders: ['Muhammad_Ayyoub_128kbps', 'Alafasy_128kbps'], region: 'الخليج' },
   { id: 'sudais', name: 'عبد الرحمن السديس', folders: ['Abdurrahmaan_As-Sudais_192kbps', 'Alafasy_128kbps'], region: 'الخليج' },
-  { id: 'shuraym', name: 'سعود الشريم', folders: ['Saood_ash-Shuraym_128kbps', 'Alafasy_128kbps'], region: 'الخليج' },
+  { id: 'shuraym', name: 'سعود الشريم', folders: ['Saood_ash-Shuraym_192kbps', 'Alafasy_128kbps'], region: 'الخليج' },
   { id: 'ahmed-ajmi', name: 'أحمد العجمي', folders: ['Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net', 'Alafasy_128kbps'], region: 'الخليج' },
   { id: 'hani-rifai', name: 'هاني الرفاعي', folders: ['Hani_Rifai_192kbps', 'Alafasy_128kbps'], region: 'الخليج' },
   { id: 'salah-budair', name: 'صلاح البدير', folders: ['Salah_Al_Budair_128kbps', 'Alafasy_128kbps'], region: 'الخليج' },
@@ -568,8 +568,11 @@ function buildFullCaption(item) {
 
 function triggerFileDownload(url, filename) {
   const a = document.createElement('a');
-  a.href = url; a.download = filename;
-  document.body.appendChild(a); a.click(); a.remove();
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
   showToast('✅ تم الحفظ بنجاح!');
 }
 
@@ -618,8 +621,11 @@ function drawWrappedText(ctx, text, x, startY, maxWidth, lineHeight, maxLines = 
 
 async function fetchCorsSafeVideoElement(url) {
   if (!url) return null;
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 3500);
   try {
-    const res = await fetch(url, { mode: 'cors' });
+    const res = await fetch(url, { mode: 'cors', signal: controller.signal });
+    clearTimeout(timeoutId);
     if (!res.ok) return null;
     const blob = await res.blob();
     const objUrl = URL.createObjectURL(blob);
@@ -631,11 +637,12 @@ async function fetchCorsSafeVideoElement(url) {
     await new Promise((resolve) => {
       vid.onloadeddata = resolve;
       vid.onerror = resolve;
-      setTimeout(resolve, 2500);
+      setTimeout(resolve, 1500);
     });
     await vid.play().catch(() => {});
     return { vid, cleanup: () => { vid.pause(); vid.removeAttribute('src'); URL.revokeObjectURL(objUrl); } };
   } catch (_) {
+    clearTimeout(timeoutId);
     return null;
   }
 }
@@ -674,7 +681,17 @@ function renderPosterFallbackCanvas(card) {
   ctx.font = '700 42px Cairo, sans-serif';
   drawWrappedText(ctx, item?.closingHook || '', canvas.width / 2, 1680, 940, 58, 2);
 
-  return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => {
+      if (blob) return resolve(blob);
+      try {
+        const dataUrl = canvas.toDataURL('image/png');
+        fetch(dataUrl).then(r => r.blob()).then(resolve).catch(() => resolve(null));
+      } catch (_) {
+        resolve(null);
+      }
+    }, 'image/png');
+  });
 }
 
 async function buildMergedReelVideoBlob(card, durationSec = SHARE_DURATION_SEC) {
@@ -685,15 +702,16 @@ async function buildMergedReelVideoBlob(card, durationSec = SHARE_DURATION_SEC) 
   canvas.height = 1920;
   const ctx = canvas.getContext('2d');
 
+  if (typeof MediaRecorder === 'undefined' || typeof canvas.captureStream !== 'function') {
+    return { blob: null, audioAttached: false, reason: 'no-mediarecorder' };
+  }
+
   const safeVideo = await fetchCorsSafeVideoElement(videoUrl);
   const videoEl = safeVideo?.vid || card?.querySelector('video.bg-video');
 
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  const audioCtx = new AudioCtx();
-  if (audioCtx.state === 'suspended') {
-    try { await audioCtx.resume(); } catch (_) {}
-  }
-  const dest = audioCtx.createMediaStreamDestination();
+  let audioCtx = null;
+  let dest = null;
   let audioCleanup = () => {};
   let audioAttached = false;
 
@@ -708,6 +726,12 @@ async function buildMergedReelVideoBlob(card, durationSec = SHARE_DURATION_SEC) 
   };
 
   try {
+    audioCtx = new AudioCtx();
+    if (audioCtx.state === 'suspended') {
+      try { await audioCtx.resume(); } catch (_) {}
+    }
+    dest = audioCtx.createMediaStreamDestination();
+
     if (item?.type === 'wisdom') {
       attachDafFallback();
     } else {
@@ -720,7 +744,7 @@ async function buildMergedReelVideoBlob(card, durationSec = SHARE_DURATION_SEC) 
         audioEl.src = audioSrc;
         const srcNode = audioCtx.createMediaElementSource(audioEl);
         srcNode.connect(dest);
-        await audioEl.play();
+        await audioEl.play().catch(() => { throw new Error('audio-play-blocked'); });
         audioCleanup = () => {
           audioEl.pause();
           audioEl.removeAttribute('src');
@@ -732,34 +756,38 @@ async function buildMergedReelVideoBlob(card, durationSec = SHARE_DURATION_SEC) 
       }
     }
   } catch (_) {
-    attachDafFallback();
+    if (audioCtx && dest) attachDafFallback();
   }
 
   const canvasStream = canvas.captureStream(30);
   const tracks = [
     ...canvasStream.getVideoTracks(),
-    ...(audioAttached ? dest.stream.getAudioTracks() : [])
+    ...(audioAttached && dest ? dest.stream.getAudioTracks() : [])
   ];
   const combinedStream = new MediaStream(tracks);
 
   const mimeCandidates = [
-    'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-    'video/webm;codecs=vp9,opus',
     'video/webm;codecs=vp8,opus',
+    'video/webm;codecs=vp9,opus',
     'video/webm'
   ];
-  const mimeType = mimeCandidates.find(m => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m)) || '';
+  const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
 
-  if (typeof MediaRecorder === 'undefined') {
-    audioCleanup();
-    safeVideo?.cleanup?.();
-    try { await audioCtx.close(); } catch (_) {}
-    return { blob: null, audioAttached: false };
+  let recorder;
+  try {
+    recorder = mimeType
+      ? new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 4500000 })
+      : new MediaRecorder(combinedStream);
+  } catch (_) {
+    try {
+      recorder = new MediaRecorder(combinedStream);
+    } catch (_) {
+      audioCleanup();
+      safeVideo?.cleanup?.();
+      try { await audioCtx?.close(); } catch (_) {}
+      return { blob: null, audioAttached: false, reason: 'recorder-init-failed' };
+    }
   }
-
-  const recorder = mimeType
-    ? new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 6000000 })
-    : new MediaRecorder(combinedStream);
 
   const chunks = [];
   recorder.ondataavailable = (e) => {
@@ -833,25 +861,41 @@ async function buildMergedReelVideoBlob(card, durationSec = SHARE_DURATION_SEC) 
     rafId = requestAnimationFrame(drawFrame);
   };
 
-  recorder.start(500);
+  try {
+    recorder.start(500);
+  } catch (_) {
+    audioCleanup();
+    safeVideo?.cleanup?.();
+    try { await audioCtx?.close(); } catch (_) {}
+    return { blob: null, audioAttached: false, reason: 'recorder-start-failed' };
+  }
+
   drawFrame();
 
   await new Promise((r) => setTimeout(r, durationSec * 1000));
 
   cancelAnimationFrame(rafId);
   try { recorder.requestData(); } catch (_) {}
-  recorder.stop();
+  try { recorder.stop(); } catch (_) {}
   audioCleanup();
   safeVideo?.cleanup?.();
-  try { await audioCtx.close(); } catch (_) {}
+  try { await audioCtx?.close(); } catch (_) {}
 
-  const blob = await recordingDone;
-  return { blob, audioAttached };
+  const blob = await Promise.race([
+    recordingDone,
+    new Promise((r) => setTimeout(() => r(new Blob(chunks, { type: 'video/webm' })), 2500))
+  ]);
+
+  return { blob, audioAttached, reason: blob && blob.size > 5000 ? 'ok' : 'empty-blob' };
 }
 
 async function prepareReelShare(card, mode = 'share') {
   const item = card?._item;
-  if (!item || isRecording) return;
+  if (!item) return;
+  if (isRecording) {
+    showToast('⏳ جاري التجهيز حالياً، انتظر ثوانٍ...');
+    return;
+  }
 
   isRecording = true;
   const shareBtn = card.querySelector('.btn-share');
@@ -860,28 +904,31 @@ async function prepareReelShare(card, mode = 'share') {
   dlBtn?.classList.add('is-busy');
 
   const shareText = buildFullCaption(item);
-  showToast('⏳ جاري تجهيز فيديو Full HD (15ث) بالصوت...', 16000);
+  showToast('⏳ جاري دمج الفيديو (15ث) بالصوت...', 17000);
 
   let file = null;
   let blobUrl = '';
   let filename = `SalamReel_15s_${Date.now()}.webm`;
   let audioAttached = false;
+  let reason = 'init';
 
   try {
     const merged = await buildMergedReelVideoBlob(card, SHARE_DURATION_SEC);
+    reason = merged?.reason || 'unknown';
     if (merged?.blob && merged.blob.size > 5000) {
       audioAttached = merged.audioAttached;
-      const isMp4 = (merged.blob.type || '').includes('mp4');
-      filename = `SalamReel_15s_${Date.now()}.${isMp4 ? 'mp4' : 'webm'}`;
-      file = new File([merged.blob], filename, { type: merged.blob.type || 'video/webm' });
+      filename = `SalamReel_15s_${Date.now()}.webm`;
+      file = new File([merged.blob], filename, { type: 'video/webm' });
       blobUrl = URL.createObjectURL(merged.blob);
     }
-  } catch (_) {}
+  } catch (err) {
+    reason = err?.name || 'merge-error';
+  }
 
   if (!file) {
     try {
       const imgBlob = await renderPosterFallbackCanvas(card);
-      if (imgBlob && imgBlob.size > 1000) {
+      if (imgBlob && imgBlob.size > 500) {
         filename = `SalamReel_${Date.now()}.png`;
         file = new File([imgBlob], filename, { type: 'image/png' });
         blobUrl = URL.createObjectURL(imgBlob);
@@ -892,8 +939,7 @@ async function prepareReelShare(card, mode = 'share') {
   if (pendingShareData?.url) {
     URL.revokeObjectURL(pendingShareData.url);
   }
-
-  pendingShareData = { file, shareText, url: blobUrl, filename, audioAttached };
+  pendingShareData = { file, shareText, url: blobUrl, filename, audioAttached, reason };
 
   isRecording = false;
   shareBtn?.classList.remove('is-busy');
@@ -907,23 +953,19 @@ async function prepareReelShare(card, mode = 'share') {
   if (mode === 'share' && file && navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: 'استوديو سَلَامْ', text: shareText });
-      showToast(audioAttached ? '✅ تمت مشاركة الفيديو بالصوت' : '✅ تم إرسال الملف');
+      showToast(audioAttached ? '✅ تمت المشاركة بالصوت' : '✅ تم إرسال الملف');
       return;
     } catch (err) {
-      if (err?.name === 'AbortError') return;
+      showToast(`⚠️ لم تكتمل المشاركة المباشرة (${err?.name || 'share'})`, 4000);
     }
+  } else if (mode === 'share') {
+    showToast(`⚠️ اختر الحفظ أو المشاركة من النافذة (${reason})`, 4000);
   }
 
   if (shareModal) {
     shareModal.classList.remove('hidden');
-    return;
-  }
-
-  if (blobUrl) {
+  } else if (blobUrl) {
     triggerFileDownload(blobUrl, filename);
-  } else {
-    try { await navigator.clipboard.writeText(shareText); } catch (_) {}
-    showToast('تم نسخ الكابشن');
   }
 }
 
@@ -1121,27 +1163,44 @@ function initControls() {
       } else if (navigator.share) {
         await navigator.share({ title: 'استوديو سَلَامْ', text: shareText });
       }
-      showToast(audioAttached ? '✅ تمت المشاركة بالصوت' : '✅ تم إرسال الملف');
+      showToast(audioAttached ? '✅ تمت المشاركة بالصوت' : '✅ تم النسخ/المشاركة');
     } catch (_) {}
   });
 
   btnFallbackSave?.addEventListener('click', async () => {
-    if (!pendingShareData) return;
+    if (!pendingShareData) {
+      showToast('⚠️ لا يوجد ملف جاهز بعد، اضغط مشاركة أولاً');
+      return;
+    }
+
     if (pendingShareData.url) {
       triggerFileDownload(pendingShareData.url, pendingShareData.filename || 'SalamReel_15s.webm');
       return;
     }
-    if (activeCard) {
-      const imgBlob = await renderPosterFallbackCanvas(activeCard);
-      if (imgBlob) {
-        const url = URL.createObjectURL(imgBlob);
-        triggerFileDownload(url, `SalamReel_${Date.now()}.png`);
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-        return;
+
+    try {
+      const targetCard = hooksModalCard || activeCard || document.querySelector('.reel-card');
+      if (targetCard) {
+        const imgBlob = await renderPosterFallbackCanvas(targetCard);
+        if (imgBlob && imgBlob.size > 500) {
+          const url = URL.createObjectURL(imgBlob);
+          triggerFileDownload(url, `SalamReel_${Date.now()}.png`);
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          return;
+        }
       }
+    } catch (_) {}
+
+    const caption = pendingShareData.shareText || '';
+    if (caption) {
+      const txtBlob = new Blob([caption], { type: 'text/plain;charset=utf-8' });
+      const txtUrl = URL.createObjectURL(txtBlob);
+      triggerFileDownload(txtUrl, `SalamReel_${Date.now()}.txt`);
+      setTimeout(() => URL.revokeObjectURL(txtUrl), 5000);
+      return;
     }
-    try { await navigator.clipboard.writeText(pendingShareData.shareText || ''); } catch (_) {}
-    showToast('تم نسخ الكابشن');
+
+    showToast('⚠️ تعذّر إنشاء الملف على هذا المتصفح');
   });
 
   btnCloseHooks?.addEventListener('click', () => hooksModal?.classList.add('hidden'));
