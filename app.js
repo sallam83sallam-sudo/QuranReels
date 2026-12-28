@@ -841,18 +841,28 @@ function setupIntersectionObserver() {
 }
 
 async function appendReels(count = 4) {
-  if (reelsContainer?.classList.contains('hidden') || isLoadingMore) return;
+  if (!reelsContainer || reelsContainer.classList.contains('hidden') || isLoadingMore) return;
   isLoadingMore = true;
   try {
     for (let i = 0; i < count; i++) {
       const theme = pickRandom(BG_THEMES);
-      const [item, videoData] = await Promise.all([fetchItemByTab(currentTab), getPixabayVideo(theme)]);
+      const [item, videoData] = await Promise.all([
+        fetchItemByTab(currentTab),
+        getPixabayVideo(theme)
+      ]);
       const card = createReelCard(item, theme, videoData);
+      if (!(card instanceof Node)) continue;
+
       reelsContainer.appendChild(card);
       reelObserver?.observe(card);
-      if (i === 0 && reelsContainer.children.length === 1) { activeCard = card; loadAndPlayVideoElement(card); }
+      if (i === 0 && reelsContainer.children.length === 1) {
+        activeCard = card;
+        loadAndPlayVideoElement(card);
+      }
     }
-  } finally { isLoadingMore = false; }
+  } finally {
+    isLoadingMore = false;
+  }
 }
 
 async function renderFeed(tab = currentTab) {
