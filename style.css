@@ -1,3 +1,7 @@
+/* =========================================================
+   استوديو سَلَامْ — ملف التنسيق الكامل (styles.css)
+   ========================================================= */
+
 :root {
   --bg-main: #050a12;
   --bg-panel: #0f172a;
@@ -8,12 +12,15 @@
   --border-subtle: rgba(255, 255, 255, 0.16);
 }
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
 }
 
-html, body {
+html,
+body {
   margin: 0;
   padding: 0;
   width: 100%;
@@ -25,11 +32,16 @@ html, body {
   direction: rtl;
 }
 
-.hidden { display: none !important; }
+.hidden {
+  display: none !important;
+}
 
+/* ---------------- الشريط العلوي ---------------- */
 .top-bar {
   position: fixed;
-  top: 0; left: 0; right: 0;
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: 40;
   display: flex;
   align-items: center;
@@ -43,13 +55,33 @@ html, body {
   border-bottom: 1px solid var(--gold-soft);
 }
 
-.brand { display: flex; flex-direction: column; line-height: 1.15; }
-.brand-title { font-weight: 800; font-size: 1.08rem; color: var(--gold); }
-.brand-sub { font-size: 0.72rem; color: var(--text-muted); }
+.brand {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
 
-.tabs, .duration-bar { display: flex; align-items: center; gap: 6px; }
+.brand-title {
+  font-weight: 800;
+  font-size: 1.08rem;
+  color: var(--gold);
+}
 
-.tab-btn, .dur-btn, .studio-btn {
+.brand-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.tabs,
+.duration-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tab-btn,
+.dur-btn,
+.studio-btn {
   border: 1px solid var(--border-subtle);
   background: rgba(15, 23, 42, 0.9);
   color: #e2e8f0;
@@ -59,16 +91,29 @@ html, body {
   font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
 }
 
-.tab-btn.active, .dur-btn.active, .studio-btn.accent {
+.tab-btn:hover,
+.dur-btn:hover,
+.studio-btn:hover {
+  border-color: var(--gold-soft);
+}
+
+.tab-btn.active,
+.dur-btn.active,
+.studio-btn.accent {
   background: linear-gradient(135deg, #eab308, #ca8a04);
   color: #090d16;
   border-color: #fde047;
 }
 
-.studio-btn.ghost { background: transparent; color: #cbd5e1; }
+.studio-btn.ghost {
+  background: transparent;
+  color: #cbd5e1;
+}
 
+/* ---------------- حاوية الريلز ---------------- */
 .reels-container {
   position: relative;
   width: 100%;
@@ -81,7 +126,9 @@ html, body {
   contain: layout style;
 }
 
-.reels-container::-webkit-scrollbar { display: none; }
+.reels-container::-webkit-scrollbar {
+  display: none;
+}
 
 .reel-card {
   position: relative;
@@ -113,12 +160,22 @@ html, body {
 .bg-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0,0,0,0.46) 0%, rgba(0,0,0,0.16) 50%, rgba(0,0,0,0.62) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.48) 0%,
+    rgba(0, 0, 0, 0.18) 50%,
+    rgba(0, 0, 0, 0.66) 100%
+  );
   z-index: 1;
   pointer-events: none;
 }
 
-.reel-top-meta, .reel-content, .reel-actions { position: relative; z-index: 2; }
+.reel-top-meta,
+.reel-content,
+.reel-actions {
+  position: relative;
+  z-index: 2;
+}
 
 .reel-top-meta {
   display: flex;
@@ -129,8 +186,11 @@ html, body {
   font-size: 0.78rem;
 }
 
-.reel-badge, .bg-counter {
+.reel-badge,
+.bg-counter {
   color: #f8fafc;
+  background: rgba(2, 6, 23, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   padding: 4px 10px;
   border-radius: 999px;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
@@ -144,7 +204,8 @@ html, body {
   padding: 12px 6px;
 }
 
-.opening-hook, .closing-hook {
+.opening-hook,
+.closing-hook {
   margin: 6px 0;
   font-size: 0.98rem;
   font-weight: 700;
@@ -178,7 +239,7 @@ html, body {
 }
 
 .reciter-select {
-  background: rgba(9, 13, 22, 0.72);
+  background: rgba(9, 13, 22, 0.78);
   color: var(--text-main);
   border: 1px solid rgba(255, 215, 0, 0.35);
   border-radius: 10px;
@@ -189,11 +250,16 @@ html, body {
   max-width: 100%;
 }
 
-.reel-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.reel-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
 
 .reel-actions button {
   border: 1px solid rgba(255, 255, 255, 0.24);
-  background: rgba(15, 23, 42, 0.72);
+  background: rgba(15, 23, 42, 0.78);
   color: #ffffff;
   padding: 10px 16px;
   border-radius: 12px;
@@ -203,8 +269,13 @@ html, body {
   cursor: pointer;
 }
 
-.reel-actions button.is-busy { opacity: 0.55; pointer-events: none; }
+.reel-actions button.is-busy,
+.studio-btn.is-busy {
+  opacity: 0.55;
+  pointer-events: none;
+}
 
+/* ---------------- استوديو البوستات ---------------- */
 .posts-studio {
   height: 100dvh;
   overflow-y: auto;
@@ -213,7 +284,8 @@ html, body {
   margin: 0 auto;
 }
 
-.posts-toolbar, .posts-actions {
+.posts-toolbar,
+.posts-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -222,8 +294,18 @@ html, body {
   margin-bottom: 14px;
 }
 
-.post-counter { min-width: 64px; text-align: center; font-weight: 700; color: var(--gold); }
-.post-preview-wrap { display: flex; justify-content: center; margin-bottom: 14px; }
+.post-counter {
+  min-width: 64px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.post-preview-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
 
 #post-canvas {
   width: 100%;
@@ -231,11 +313,19 @@ html, body {
   height: auto;
   border-radius: 16px;
   border: 1px solid var(--gold-soft);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
 }
 
-.posts-controls { display: flex; flex-direction: column; gap: 10px; }
+.posts-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
 
-.posts-controls textarea, .posts-controls input {
+.posts-controls textarea,
+.posts-controls input,
+.posts-controls select,
+#post-palette-select {
   width: 100%;
   border-radius: 12px;
   border: 1px solid var(--border-subtle);
@@ -246,6 +336,15 @@ html, body {
   font-size: 0.92rem;
 }
 
+.posts-controls textarea:focus,
+.posts-controls input:focus,
+.posts-controls select:focus,
+#post-palette-select:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+
+/* ---------------- المودالات ---------------- */
 .modal {
   position: fixed;
   inset: 0;
@@ -266,11 +365,30 @@ html, body {
   padding: 20px;
 }
 
-.modal-card.wide { max-width: 600px; max-height: 85dvh; overflow-y: auto; }
-.modal-card h3, .modal-card h4 { margin-top: 0; color: var(--gold); }
-.modal-desc { color: #cbd5e1; font-size: 0.9rem; line-height: 1.6; }
+.modal-card.wide {
+  max-width: 600px;
+  max-height: 85dvh;
+  overflow-y: auto;
+}
 
-.hooks-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.modal-card h3,
+.modal-card h4 {
+  margin-top: 0;
+  color: var(--gold);
+}
+
+.modal-desc {
+  color: #cbd5e1;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.hooks-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
 
 .hook-chip {
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -283,10 +401,20 @@ html, body {
   cursor: pointer;
 }
 
-.hook-chip.active { border-color: var(--gold); background: #334155; color: var(--gold); }
+.hook-chip.active {
+  border-color: var(--gold);
+  background: #334155;
+  color: var(--gold);
+}
 
-.modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
 
+/* ---------------- التوست والأنيميشن ---------------- */
 .toast {
   position: fixed;
   bottom: 22px;
@@ -304,15 +432,39 @@ html, body {
   text-align: center;
 }
 
-.word-pop { animation: wordPop 0.22s ease-out; }
-@keyframes wordPop {
-  0% { transform: scale(0.93); opacity: 0.65; }
-  100% { transform: scale(1); opacity: 1; }
+.word-pop {
+  animation: wordPop 0.22s ease-out;
 }
 
+@keyframes wordPop {
+  0% {
+    transform: scale(0.93);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ---------------- استجابة الشاشات الصغيرة ---------------- */
 @media (max-width: 640px) {
-  .top-bar { padding: 8px 10px; }
-  .tab-btn, .dur-btn { padding: 5px 8px; font-size: 0.76rem; }
-  .reel-card { padding: 96px 14px 20px; }
-  .reel-actions button { padding: 9px 12px; font-size: 0.82rem; }
+  .top-bar {
+    padding: 8px 10px;
+  }
+
+  .tab-btn,
+  .dur-btn {
+    padding: 5px 8px;
+    font-size: 0.76rem;
+  }
+
+  .reel-card {
+    padding: 96px 14px 20px;
+  }
+
+  .reel-actions button {
+    padding: 9px 12px;
+    font-size: 0.82rem;
+  }
 }

@@ -23,6 +23,13 @@
     }
   ];
 
+  const PALETTES = [
+    { name: 'كحلي وذهبي', colors: ['#071526', '#163a5f'], accent: '#ffd700' },
+    { name: 'ليلي هادئ', colors: ['#10243e', '#264653'], accent: '#fef3c7' },
+    { name: 'بنفسجي عميق', colors: ['#1b1f3b', '#3a2d5c'], accent: '#e0f2fe' },
+    { name: 'زمردي', colors: ['#0b2e26', '#195446'], accent: '#fde68a' }
+  ];
+
   const studioEl = document.getElementById('posts-studio');
   const canvas = document.getElementById('post-canvas');
   const ctx = canvas ? canvas.getContext('2d') : null;
@@ -45,6 +52,7 @@
   let currentIndex = 0;
   let lastBlobUrl = '';
   let initialized = false;
+  let paletteSelect = null;
 
   function notifyToast(msg) {
     const toast = document.getElementById('toast');
@@ -60,6 +68,52 @@
       URL.revokeObjectURL(lastBlobUrl);
       lastBlobUrl = '';
     }
+  }
+
+  function ensurePaletteControl() {
+    const controls = studioEl?.querySelector('.posts-controls');
+    if (!controls || paletteSelect) return;
+
+    paletteSelect = document.createElement('select');
+    paletteSelect.id = 'post-palette-select';
+    paletteSelect.setAttribute('aria-label', 'لون قالب البوست');
+    paletteSelect.style.cssText = [
+      'width:100%',
+      'border-radius:12px',
+      'border:1px solid rgba(255,255,255,0.16)',
+      'background:rgba(15,23,42,0.92)',
+      'color:#ffffff',
+      'padding:10px 12px',
+      'font-family:inherit',
+      'font-size:0.9rem'
+    ].join(';');
+
+    PALETTES.forEach((p, idx) => {
+      const opt = document.createElement('option');
+      opt.value = String(idx);
+      opt.textContent = `🎨 قالب: ${p.name}`;
+      paletteSelect.appendChild(opt);
+    });
+
+    paletteSelect.addEventListener('change', () => {
+      const p = PALETTES[Number(paletteSelect.value)] || PALETTES[0];
+      if (!posts[currentIndex]) return;
+      posts[currentIndex] = {
+        ...posts[currentIndex],
+        colors: [...p.colors],
+        accent: p.accent
+      };
+      renderCanvas();
+    });
+
+    controls.insertBefore(paletteSelect, controls.firstChild);
+  }
+
+  function syncPaletteSelect() {
+    if (!paletteSelect || !posts[currentIndex]) return;
+    const currentColors = (posts[currentIndex].colors || []).join(',');
+    const matchIdx = PALETTES.findIndex((p) => p.colors.join(',') === currentColors);
+    paletteSelect.value = String(matchIdx >= 0 ? matchIdx : 0);
   }
 
   function drawWrapped(context, text, x, startY, maxWidth, lineHeight, maxLines = 8) {
@@ -108,11 +162,11 @@
 
     ctx.fillStyle = '#ffffff';
     ctx.font = '700 62px Amiri, serif';
-    drawWrapped(ctx, post.text || '', canvas.width / 2, 460, 900, 108, 7);
+    drawWrapped(ctx, post.text ?? '', canvas.width / 2, 460, 900, 108, 7);
 
     ctx.fillStyle = '#cbd5e1';
     ctx.font = '600 38px Cairo, sans-serif';
-    ctx.fillText(post.source || 'سَلَامْ', canvas.width / 2, canvas.height - 150);
+    ctx.fillText(post.source ?? '', canvas.width / 2, canvas.height - 150);
 
     if (counterEl) counterEl.textContent = `${currentIndex + 1} / ${posts.length}`;
   }
@@ -121,8 +175,9 @@
     if (!posts.length) posts = [...DEFAULT_POSTS];
     currentIndex = ((index % posts.length) + posts.length) % posts.length;
     const post = posts[currentIndex];
-    if (textInput) textInput.value = post.text || '';
-    if (sourceInput) sourceInput.value = post.source || 'سَلَامْ';
+    if (textInput) textInput.value = post.text ?? '';
+    if (sourceInput) sourceInput.value = post.source ?? '';
+    syncPaletteSelect();
     renderCanvas();
   }
 
@@ -130,16 +185,17 @@
     if (!posts.length) return;
     posts[currentIndex] = {
       ...posts[currentIndex],
-      text: (textInput?.value || '').trim() || posts[currentIndex].text,
-      source: (sourceInput?.value || '').trim() || 'سَلَامْ'
+      text: textInput ? textInput.value : '',
+      source: sourceInput ? sourceInput.value : ''
     };
     renderCanvas();
   }
 
   function createPostBlob() {
     renderCanvas();
+    if (!canvas || typeof canvas.toBlob !== 'function') return Promise.resolve(null);
     return new Promise((resolve) => {
-      canvas?.toBlob((blob) => resolve(blob || null), 'image/png');
+      canvas.toBlob((blob) => resolve(blob || null), 'image/png');
     });
   }
 
@@ -162,7 +218,7 @@
 
   async function sharePost() {
     const post = posts[currentIndex] || DEFAULT_POSTS[0];
-    const caption = `${post.text}\n— ${post.source || 'سَلَامْ'}`;
+    const caption = `${post.text || ''}\n— ${post.source || 'سَلَامْ'}`.trim();
     try { await navigator.clipboard?.writeText(caption); } catch (_) {}
 
     const blob = await createPostBlob();
@@ -190,19 +246,22 @@
   function bindEvents() {
     if (initialized) return;
     initialized = true;
+    ensurePaletteControl();
 
     btnPrev?.addEventListener('click', () => showPost(currentIndex - 1));
     btnNext?.addEventListener('click', () => showPost(currentIndex + 1));
 
     btnNew?.addEventListener('click', () => {
-      const base = DEFAULT_POSTS[posts.length % DEFAULT_POSTS.length];
+      const palette = PALETTES[posts.length % PALETTES.length];
       posts.push({
-        ...base,
         tag: 'بوست جديد',
-        text: 'اكتب فكرتك هنا لتظهر على القالب مباشرة.',
-        source: 'سَلَامْ'
+        text: '',
+        source: 'سَلَامْ',
+        colors: [...palette.colors],
+        accent: palette.accent
       });
       showPost(posts.length - 1);
+      textInput?.focus();
       notifyToast('✦ تم إضافة بوست جديد');
     });
 
@@ -211,7 +270,7 @@
 
     btnCopy?.addEventListener('click', async () => {
       const post = posts[currentIndex] || DEFAULT_POSTS[0];
-      const text = `${post.text}\n— ${post.source || 'سَلَامْ'}`;
+      const text = `${post.text || ''}\n— ${post.source || 'سَلَامْ'}`.trim();
       try { await navigator.clipboard?.writeText(text); } catch (_) {}
       notifyToast('✅ تم نسخ نص البوست');
     });
@@ -220,6 +279,7 @@
     btnShare?.addEventListener('click', sharePost);
 
     document.addEventListener('salam:posts-opened', () => {
+      ensurePaletteControl();
       showPost(currentIndex);
     });
   }
