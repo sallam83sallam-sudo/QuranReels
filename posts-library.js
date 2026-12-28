@@ -16,7 +16,7 @@
     },
     {
       tag: 'تذكرة',
-      text: 'كلمة طيبة في وقتها قد تُنقذ إنساناً من ثقل أيام كاملة.',
+      text: 'احفظها وارجع لها؛ كلمة طيبة في وقتها قد تُنقذ إنساناً من ثقل أيام كاملة.',
       source: 'سَلَامْ',
       colors: ['#1b1f3b', '#3a2d5c'],
       accent: '#e0f2fe'
@@ -98,10 +98,6 @@
     grad.addColorStop(1, c2);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    ctx.strokeStyle = 'rgba(255, 215, 0, 0.28)';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(48, 48, canvas.width - 96, canvas.height - 96);
 
     ctx.textAlign = 'center';
     ctx.direction = 'rtl';
