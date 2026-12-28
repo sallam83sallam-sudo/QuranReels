@@ -1,293 +1,274 @@
-(() => {
-  const DEFAULT_POSTS = [
-    {
-      tag: 'رسالة سَلَامْ',
-      text: 'اطمئن؛ ما كُتب لك سيأتيك ولو كان بين جبلين، وما لم يُكتب لك لن ينالك ولو اجتمع الناس عليه.',
-      source: 'سَلَامْ',
-      colors: ['#071526', '#163a5f'],
-      accent: '#ffd700'
-    },
-    {
-      tag: 'حكمة اليوم',
-      text: 'السكينة ليست غياب العواصف، بل قلبٌ ثابت يعرف أن الله يدبّر الأمر من فوق سبع سماوات.',
-      source: 'سَلَامْ',
-      colors: ['#10243e', '#264653'],
-      accent: '#fef3c7'
-    },
-    {
-      tag: 'تذكرة',
-      text: 'احفظها وارجع لها؛ كلمة طيبة في وقتها قد تُنقذ إنساناً من ثقل أيام كاملة.',
-      source: 'سَلَامْ',
-      colors: ['#1b1f3b', '#3a2d5c'],
-      accent: '#e0f2fe'
-    }
-  ];
+// مكتبة بوستات استوديو سَلَامْ (طبطبة • ليالي رمضان • نهار رمضان • ثقافة ومعلومات)
+window.SALAM_POSTS = [
+  // ===== 1. طبطبة وطمأنينة (القالب الذهبي الأصلي) =====
+  {
+    theme: 'salam',
+    category: 'طبطبة',
+    title: 'اطمئن.. جبر الله قريب',
+    boxes: [
+      'يا رب',
+      'ارزقنا راحة البال',
+      'واجبر خواطرنا بما يسرّ قلوبنا',
+      'وارزقنا من واسع فضلك من حيث لا نحتسب يا كريم'
+    ],
+    caption: 'اطمئن.. ما ضاقت إلا لتُفرج، وما تأخّر عطاؤك إلا ليأتيك أجمل مما تمنيت 🤍\nردّدها بقلبٍ مطمئن واكتب «يا رب» في التعليقات 🌿\n\n#سَلَامْ #طبطبة #راحة_البال'
+  },
+  {
+    theme: 'salam',
+    category: 'ذكر وطمأنينة',
+    title: 'الاستغفار يفتح الأقفال',
+    boxes: [
+      'استغفر الله',
+      'تُفتح لك أبواب الرزق',
+      'ويهدأ قلبك وتزول عنك الغمة',
+      'أستغفر الله العظيم الذي لا إله إلا هو الحي القيوم وأتوب إليه'
+    ],
+    caption: 'من لزم الاستغفار جعل الله له من كل همّ فرجاً ومن كل ضيقٍ مخرجاً 🤲✨\n\n#سَلَامْ #الاستغفار #فرج_قريب'
+  },
+  {
+    theme: 'salam',
+    category: 'رسالة أمل',
+    title: 'ربّ الخير لا يأتي إلا بالخير',
+    boxes: [
+      'لا تحزن',
+      'فالله يدبّر أمرك',
+      'وسيبدّل تعبك فرجاً قريباً يدهشك',
+      'ويُرضيك حتى تظن أنك لم تمرّ بيومٍ صعبٍ من قبل'
+    ],
+    caption: 'رسالة لقلبك اليوم: ما يُقلقك الآن سيصبح قريباً مجرد ذكرى تحمد الله على لطفه فيها 🤍\n\n#سَلَامْ #رسالة_أمل #حسن_الظن_بالله'
+  },
+  {
+    theme: 'salam',
+    category: 'راحة البال',
+    title: 'الهدوء رزقٌ لا يُشترى',
+    boxes: [
+      'اللهم',
+      'أرح قلوبنا وعقولنا',
+      'وابعد عنا كل همٍ يثقل أيامنا',
+      'واكتب لنا سكينةً تملأ أرواحنا وبيوتنا بالطمأنينة'
+    ],
+    caption: 'أعظم نعمة قد تُرزق بها هي قلبٌ هادئ مطمئن يعلم أن تدبير الله خيرٌ من كل خططنا ✨\n\n#سَلَامْ #راحة_البال #سكينة'
+  },
+  {
+    theme: 'salam',
+    category: 'طبطبة',
+    title: 'تأخيرها ليس حرماناً',
+    boxes: [
+      'اصبر',
+      'فإن عوض الله جميل',
+      'سيأتيك ما دعوت به في وقته الأنسب',
+      'أكمل مما تخيلت وأجمل مما تمنيت بفضل الله وكرمه'
+    ],
+    caption: 'أحياناً نطلب شيئاً صغيراً، فيؤخّره الله ليُجهّز لنا ما هو أوسع وأبرك منه 🌿🤍\n\n#سَلَامْ #طبطبة #الصبر_الجميل'
+  },
+  {
+    theme: 'salam',
+    category: 'دعاء',
+    title: 'دعاء الرزق والبركة',
+    boxes: [
+      'يا رزّاق',
+      'افتح لنا أبواب فضلك',
+      'وبارك لنا في صحتنا وأهلنا وأيامنا',
+      'واغننا بحلالك عن حرامك وبفضلك عمن سواك يا رب'
+    ],
+    caption: 'اللهم ارزق كل من قرأ هذا الدعاء رزقاً واسعاً طيباً مباركاً فيه 🤲✨\n\n#سَلَامْ #دعاء_الرزق #بركة'
+  },
 
-  const PALETTES = [
-    { name: 'كحلي وذهبي', colors: ['#071526', '#163a5f'], accent: '#ffd700' },
-    { name: 'ليلي هادئ', colors: ['#10243e', '#264653'], accent: '#fef3c7' },
-    { name: 'بنفسجي عميق', colors: ['#1b1f3b', '#3a2d5c'], accent: '#e0f2fe' },
-    { name: 'زمردي', colors: ['#0b2e26', '#195446'], accent: '#fde68a' }
-  ];
+  // ===== 2. ليالي رمضان (القالب الكحلي في ذهبي) =====
+  {
+    theme: 'ramadan-night',
+    category: 'ليالي رمضان',
+    title: 'سهام الليل لا تُخطئ',
+    boxes: [
+      'قم لله',
+      'في هدوء ليالي رمضان',
+      'وارفع له كل ما يعجز لسانك عن قوله',
+      'فربّك يسمع همس قلبك ويجبر خاطرك برحمته وكرمه'
+    ],
+    caption: 'في ليالي رمضان الساكنة، تبقى أبواب السماء مفتوحة لكل قلبٍ يطرقها بصدق 🌙🤲\nلا تنسَ نصيبك من القيام ولو بركعتين.\n\n#سَلَامْ #ليالي_رمضان #قيام_الليل'
+  },
+  {
+    theme: 'ramadan-night',
+    category: 'ليالي رمضان',
+    title: 'دعاء السَّحَر المستجاب',
+    boxes: [
+      'يا رب',
+      'في هذا الوقت المبارك',
+      'اكتب لنا العتق من النار والمغفرة',
+      'وبلّغنا ليلة القدر ونحن ومن نحب في أتمّ عافية ورضا'
+    ],
+    caption: 'وقت السَّحَر هو أجمل خلوة بين العبد وربه.. اذكر من تحب في دعائك الليلة 🌙🤍\n\n#سَلَامْ #رمضان #دعاء_السحر'
+  },
+  {
+    theme: 'ramadan-night',
+    category: 'ليالي رمضان',
+    title: 'أجمل ما في ليالي رمضان',
+    boxes: [
+      'القرآن',
+      'والسكينة بعد التراويح',
+      'ودعوةٌ صادقةٌ تخرج من قلبٍ مطمئن',
+      'ولمّة أهلٍ تمتلئ بالمحبة والبركة والرضا من الله'
+    ],
+    caption: 'اللهم أدم علينا بركة رمضان وسكينته ولا تخرجنا منه إلا مجبورين مغفورين 🌙✨\n\n#سَلَامْ #رمضان_كريم #نفحات_رمضانية'
+  },
+  {
+    theme: 'ramadan-night',
+    category: 'ليالي رمضان',
+    title: 'اللهم إنك عفوٌّ تحب العفو',
+    boxes: [
+      'ردّدها',
+      'بقلبٍ خاشعٍ ويقين',
+      'اللهم إنك عفوٌّ كريمٌ تحب العفو فاعفُ عنّا',
+      'واغسل قلوبنا من كل همٍّ وذنبٍ وضيّقٍ يا أرحم الراحمين'
+    ],
+    caption: 'أحبّ دعاءٍ في ليالي رمضان المباركة.. اكتبها في التعليقات لعلّها تكون ساعة إجابة 🌙🤲\n\n#سَلَامْ #ليلة_القدر #دعاء'
+  },
+  {
+    theme: 'ramadan-night',
+    category: 'ليالي رمضان',
+    title: 'جبرُ الله في رمضان مختلف',
+    boxes: [
+      'أبشر',
+      'فأبواب السماء مفتوحة',
+      'ما دعوت به طوال العام قد يُكتب لك الليلة',
+      'أحسن الظن بربك وألحّ في دعائك فإنه قريبٌ مجيب'
+    ],
+    caption: 'لا ترفع يديك من الدعاء إلا وأنت موقنٌ أن الله سيُعطيك فوق ما تتمنى 🌙🤍\n\n#سَلَامْ #ليالي_رمضان #يقين'
+  },
 
-  const studioEl = document.getElementById('posts-studio');
-  const canvas = document.getElementById('post-canvas');
-  const ctx = canvas ? canvas.getContext('2d') : null;
-  const counterEl = document.getElementById('post-counter');
-  const textInput = document.getElementById('post-text-input');
-  const sourceInput = document.getElementById('post-source-input');
+  // ===== 3. نهار رمضان (القالب الأبيض الهادئ) =====
+  {
+    theme: 'ramadan-day',
+    category: 'نهار رمضان',
+    title: 'الصيام راحةٌ للروح قبل البدن',
+    boxes: [
+      'تذكّر',
+      'الصيام ليس عن الطعام فقط',
+      'بل صيام اللسان عن الأذى والقلب عن الحقد',
+      'وأن تكون كلمتك طيبةً وابتسامتك صدقةً في نهار رمضان'
+    ],
+    caption: 'أجمل ما في نهار رمضان هو هدوء النفس ولطف المعاملة مع الناس ☀️🤍\nتقبّل الله صيامكم وطاعتكم.\n\n#سَلَامْ #نهار_رمضان #أخلاق_الصائم'
+  },
+  {
+    theme: 'ramadan-day',
+    category: 'نهار رمضان',
+    title: 'دعوة الصائم لا تُردّ',
+    boxes: [
+      'اغتنم',
+      'الدقائق التي قبل المغرب',
+      'وارفع يديك بكل ما تتمناه لنفسك وأهلك',
+      'فإن للصائم عند فطره دعوةً لا تُردّ بإذن الله تعالى'
+    ],
+    caption: 'لا تُضيع آخر عشر دقائق قبل أذان المغرب.. اجعلها خلوة دعاء خالصة لله ☀️🤲\n\n#سَلَامْ #رمضان #دعاء_الإفطار'
+  },
+  {
+    theme: 'ramadan-day',
+    category: 'نهار رمضان',
+    title: 'وردك اليومي نورٌ ليومك',
+    boxes: [
+      'افتح مصحفك',
+      'ولو لعشر دقائق هادئة',
+      'فكل حرفٍ تقرؤه بحسنة والحسنة بعشر أمثالها',
+      'وما تزاحم القرآن على يومٍ إلا بارك الله في وقته ورزقه'
+    ],
+    caption: 'حافظ على وردك اليومي في نهار رمضان، فهو زاد القلب وبركة العمر 📖☀️\n\n#سَلَامْ #ورد_القرآن #نهار_رمضان'
+  },
+  {
+    theme: 'ramadan-day',
+    category: 'نهار رمضان',
+    title: 'جبر الخواطر في رمضان',
+    boxes: [
+      'تصدّق',
+      'بكلمةٍ حلوةٍ أو لقمةٍ هنية',
+      'أدخل السرور على قلب محتاج أو غريب',
+      'فأحب الأعمال إلى الله سرورٌ تدخله على قلب إنسان'
+    ],
+    caption: 'الصدقة في رمضان أثرها مضاعف.. وتبدأ بابتسامة وكلمة طيبة 🤍🌿\n\n#سَلَامْ #جبر_الخواطر #رمضان'
+  },
+  {
+    theme: 'ramadan-day',
+    category: 'نهار رمضان',
+    title: 'نصف ساعة تفرّق في يومك',
+    boxes: [
+      'سبّح الله',
+      'واستغفره وأنت في طريقك',
+      'املأ أوقات الانتظار بالصلاة على النبي ﷺ',
+      'لتعود لبيتك بقلبٍ خفيفٍ ولسانٍ رطبٍ بذكر الله'
+    ],
+    caption: 'حوّل وقت المواصلات والانتظار في نهار رمضان إلى كنزٍ من الحسنات ✨🤍\n\n#سَلَامْ #ذكر_الله #نهار_رمضان'
+  },
 
-  const btnPrev = document.getElementById('btn-prev-post');
-  const btnNext = document.getElementById('btn-next-post');
-  const btnNew = document.getElementById('btn-new-post');
-  const btnCopy = document.getElementById('btn-copy-post');
-  const btnDownload = document.getElementById('btn-download-post');
-  const btnShare = document.getElementById('btn-share-post');
-
-  let posts = Array.isArray(window.SALAM_POSTS) && window.SALAM_POSTS.length
-    ? [...window.SALAM_POSTS]
-    : [...DEFAULT_POSTS];
-  window.SALAM_POSTS = posts;
-
-  let currentIndex = 0;
-  let lastBlobUrl = '';
-  let initialized = false;
-  let paletteSelect = null;
-
-  function notifyToast(msg) {
-    const toast = document.getElementById('toast');
-    if (!toast) return;
-    toast.textContent = msg;
-    toast.classList.remove('hidden');
-    clearTimeout(toast._t);
-    toast._t = setTimeout(() => toast.classList.add('hidden'), 2500);
+  // ===== 4. ثقافة ومعلومات (القالب الزمردي في ذهبي) =====
+  {
+    theme: 'culture',
+    category: 'ثقافة ومعلومات',
+    title: 'لماذا ننسى أسماء الناس بسرعة؟',
+    boxes: [
+      'العقل البشري',
+      'يركّز على الوجوه أكثر من الأسماء',
+      'لأن الاسم معلومة مجردة لا صورة لها في الذهن',
+      'والحل الأذكى: كرّر اسم الشخص مرة واحدة في أول جملة معه'
+    ],
+    caption: 'معلومة سريعة في علم النفس هتفرق معاك في تعاملك مع الناس كل يوم 💡\nلو المعلومة عجبتك اكتب «تم» وشاركها مع صحابك!\n\n#سَلَامْ #ثقافة #معلومة_سريعة #تطوير_الذات'
+  },
+  {
+    theme: 'culture',
+    category: 'ثقافة ومعلومات',
+    title: 'قاعدة الدقيقتين للتغلب على الكسل',
+    boxes: [
+      'أي مهمة',
+      'تستغرق أقل من دقيقتين',
+      'افعلها فوراً ولا تؤجّلها لقائمة لاحقة',
+      'هذه القاعدة البسيطة تُنهي 70% من الفوضى الذهنية يومياً'
+    ],
+    caption: 'جرّب قاعدة الدقيقتين النهارده بس وهتلاحظ فرق ضخم في إنجازك وهدوء بالك 💡✨\n\n#سَلَامْ #ثقافة #إنتاجية #معلومة'
+  },
+  {
+    theme: 'culture',
+    category: 'ثقافة ومعلومات',
+    title: 'هل تعلم لماذا رائحة المطر تريح النفس؟',
+    boxes: [
+      'تُسمى علمياً',
+      'ظاهرة «البتريكور» الطبيعية',
+      'تنتج من زيوت النباتات وبكتيريا التربة عند سقوط الماء',
+      'ودماغ الإنسان يربطها لا شعورياً بالحياة والخصب والأمان'
+    ],
+    caption: 'سبحان الله.. حتى رائحة المطر لها سر علمي مدهش يهدّئ الأعصاب 🌧️💡\n\n#سَلَامْ #هل_تعلم #ثقافة_عامة #سبحان_الله'
+  },
+  {
+    theme: 'culture',
+    category: 'ثقافة ومعلومات',
+    title: 'أقوى طريقة لتثبيت أي معلومة جديدة',
+    boxes: [
+      'تُعرف بـ',
+      '«تقنية فاينمان» للتعلّم السريع',
+      'اقرأ الفكرة ثم اشرحها بصوتك كأنك تعلّمها لطفل',
+      'المكان الذي تتعثّر في شرحه هو بالضبط ما تحتاج مراجعته'
+    ],
+    caption: 'طريقة عبقري الفيزياء ريتشارد فاينمان لفهم أي موضوع في وقت قياسي 💡📚\nاحفظ البوست هينفعك جداً!\n\n#سَلَامْ #ثقافة #تعلّم #معلومة_مفيدة'
+  },
+  {
+    theme: 'culture',
+    category: 'ثقافة ومعلومات',
+    title: 'ما الفرق بين الذكاء والحكمة؟',
+    boxes: [
+      'الذكاء',
+      'هو أن تعرف ماذا تقول',
+      'أما الحكمة فهي أن تعرف متى تصمت ومتى تتكلم',
+      'الذكاء يكسبك النقاش، لكن الحكمة تكسبك القلوب والسلام'
+    ],
+    caption: 'فرق صغير في الكلمات لكنه كبير جداً في الحياة العملية 💡🌿\nأيهما أصعب في رأيك؟ شاركنا في التعليقات.\n\n#سَلَامْ #ثقافة #حكمة_اليوم #وعي'
+  },
+  {
+    theme: 'culture',
+    category: 'ثقافة ومعلومات',
+    title: 'تأثير شرب الماء فور الاستيقاظ',
+    boxes: [
+      'كوب ماء واحد',
+      'على الريق صباح كل يوم',
+      'يُنشّط الدورة الدموية ويرفع تركيز الدماغ بنسبة 20%',
+      'ويعوّض السوائل التي يفقدها الجسم أثناء ساعات النوم الطويلة'
+    ],
+    caption: 'عادة بسيطة لا تأخذ 10 ثوانٍ لكنها تصنع فرقاً كبيراً في نشاط يومك كله 💧💡\n\n#سَلَامْ #ثقافة_صحية #معلومة #عادات_صحية'
   }
-
-  function revokeLastBlob() {
-    if (lastBlobUrl) {
-      URL.revokeObjectURL(lastBlobUrl);
-      lastBlobUrl = '';
-    }
-  }
-
-  function ensurePaletteControl() {
-    const controls = studioEl?.querySelector('.posts-controls');
-    if (!controls || paletteSelect) return;
-
-    paletteSelect = document.createElement('select');
-    paletteSelect.id = 'post-palette-select';
-    paletteSelect.setAttribute('aria-label', 'لون قالب البوست');
-    paletteSelect.style.cssText = [
-      'width:100%',
-      'border-radius:12px',
-      'border:1px solid rgba(255,255,255,0.16)',
-      'background:rgba(15,23,42,0.92)',
-      'color:#ffffff',
-      'padding:10px 12px',
-      'font-family:inherit',
-      'font-size:0.9rem'
-    ].join(';');
-
-    PALETTES.forEach((p, idx) => {
-      const opt = document.createElement('option');
-      opt.value = String(idx);
-      opt.textContent = `🎨 قالب: ${p.name}`;
-      paletteSelect.appendChild(opt);
-    });
-
-    paletteSelect.addEventListener('change', () => {
-      const p = PALETTES[Number(paletteSelect.value)] || PALETTES[0];
-      if (!posts[currentIndex]) return;
-      posts[currentIndex] = {
-        ...posts[currentIndex],
-        colors: [...p.colors],
-        accent: p.accent
-      };
-      renderCanvas();
-    });
-
-    controls.insertBefore(paletteSelect, controls.firstChild);
-  }
-
-  function syncPaletteSelect() {
-    if (!paletteSelect || !posts[currentIndex]) return;
-    const currentColors = (posts[currentIndex].colors || []).join(',');
-    const matchIdx = PALETTES.findIndex((p) => p.colors.join(',') === currentColors);
-    paletteSelect.value = String(matchIdx >= 0 ? matchIdx : 0);
-  }
-
-  function drawWrapped(context, text, x, startY, maxWidth, lineHeight, maxLines = 8) {
-    const words = String(text || '').trim().split(/\s+/).filter(Boolean);
-    if (!words.length) return startY;
-    const lines = [];
-    let line = '';
-    for (const w of words) {
-      const test = line ? `${line} ${w}` : w;
-      if (context.measureText(test).width <= maxWidth || !line) {
-        line = test;
-      } else {
-        lines.push(line);
-        line = w;
-        if (lines.length >= maxLines) break;
-      }
-    }
-    if (line && lines.length < maxLines) lines.push(line);
-
-    let y = startY;
-    for (const l of lines) {
-      context.fillText(l, x, y);
-      y += lineHeight;
-    }
-    return y;
-  }
-
-  function renderCanvas() {
-    if (!canvas || !ctx || !posts.length) return;
-    const post = posts[currentIndex] || DEFAULT_POSTS[0];
-    const [c1, c2] = post.colors || ['#071526', '#163a5f'];
-    const accent = post.accent || '#ffd700';
-
-    const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-    grad.addColorStop(0, c1);
-    grad.addColorStop(1, c2);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    ctx.textAlign = 'center';
-    ctx.direction = 'rtl';
-
-    ctx.fillStyle = accent;
-    ctx.font = '700 40px Cairo, sans-serif';
-    ctx.fillText(`✦ ${post.tag || 'بوست سَلَامْ'} ✦`, canvas.width / 2, 180);
-
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '700 62px Amiri, serif';
-    drawWrapped(ctx, post.text ?? '', canvas.width / 2, 460, 900, 108, 7);
-
-    ctx.fillStyle = '#cbd5e1';
-    ctx.font = '600 38px Cairo, sans-serif';
-    ctx.fillText(post.source ?? '', canvas.width / 2, canvas.height - 150);
-
-    if (counterEl) counterEl.textContent = `${currentIndex + 1} / ${posts.length}`;
-  }
-
-  function showPost(index) {
-    if (!posts.length) posts = [...DEFAULT_POSTS];
-    currentIndex = ((index % posts.length) + posts.length) % posts.length;
-    const post = posts[currentIndex];
-    if (textInput) textInput.value = post.text ?? '';
-    if (sourceInput) sourceInput.value = post.source ?? '';
-    syncPaletteSelect();
-    renderCanvas();
-  }
-
-  function syncCurrentFromInputs() {
-    if (!posts.length) return;
-    posts[currentIndex] = {
-      ...posts[currentIndex],
-      text: textInput ? textInput.value : '',
-      source: sourceInput ? sourceInput.value : ''
-    };
-    renderCanvas();
-  }
-
-  function createPostBlob() {
-    renderCanvas();
-    if (!canvas || typeof canvas.toBlob !== 'function') return Promise.resolve(null);
-    return new Promise((resolve) => {
-      canvas.toBlob((blob) => resolve(blob || null), 'image/png');
-    });
-  }
-
-  async function downloadPost() {
-    const blob = await createPostBlob();
-    if (!blob) {
-      notifyToast('⚠️ تعذّر إنشاء الصورة');
-      return;
-    }
-    revokeLastBlob();
-    lastBlobUrl = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = lastBlobUrl;
-    a.download = `SalamPost_${currentIndex + 1}_${Date.now()}.png`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    notifyToast('✅ تم حفظ البوست');
-  }
-
-  async function sharePost() {
-    const post = posts[currentIndex] || DEFAULT_POSTS[0];
-    const caption = `${post.text || ''}\n— ${post.source || 'سَلَامْ'}`.trim();
-    try { await navigator.clipboard?.writeText(caption); } catch (_) {}
-
-    const blob = await createPostBlob();
-    if (blob && navigator.canShare) {
-      const file = new File([blob], `SalamPost_${Date.now()}.png`, { type: 'image/png' });
-      try {
-        if (navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: 'بوست سَلَامْ', text: caption });
-          notifyToast('✅ تمت المشاركة');
-          return;
-        }
-      } catch (_) {}
-    }
-
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: 'بوست سَلَامْ', text: caption });
-        return;
-      } catch (_) {}
-    }
-
-    await downloadPost();
-  }
-
-  function bindEvents() {
-    if (initialized) return;
-    initialized = true;
-    ensurePaletteControl();
-
-    btnPrev?.addEventListener('click', () => showPost(currentIndex - 1));
-    btnNext?.addEventListener('click', () => showPost(currentIndex + 1));
-
-    btnNew?.addEventListener('click', () => {
-      const palette = PALETTES[posts.length % PALETTES.length];
-      posts.push({
-        tag: 'بوست جديد',
-        text: '',
-        source: 'سَلَامْ',
-        colors: [...palette.colors],
-        accent: palette.accent
-      });
-      showPost(posts.length - 1);
-      textInput?.focus();
-      notifyToast('✦ تم إضافة بوست جديد');
-    });
-
-    textInput?.addEventListener('input', syncCurrentFromInputs);
-    sourceInput?.addEventListener('input', syncCurrentFromInputs);
-
-    btnCopy?.addEventListener('click', async () => {
-      const post = posts[currentIndex] || DEFAULT_POSTS[0];
-      const text = `${post.text || ''}\n— ${post.source || 'سَلَامْ'}`.trim();
-      try { await navigator.clipboard?.writeText(text); } catch (_) {}
-      notifyToast('✅ تم نسخ نص البوست');
-    });
-
-    btnDownload?.addEventListener('click', downloadPost);
-    btnShare?.addEventListener('click', sharePost);
-
-    document.addEventListener('salam:posts-opened', () => {
-      ensurePaletteControl();
-      showPost(currentIndex);
-    });
-  }
-
-  window.addEventListener('DOMContentLoaded', () => {
-    bindEvents();
-    if (studioEl && !studioEl.classList.contains('hidden')) {
-      showPost(0);
-    }
-  });
-})();
+];
