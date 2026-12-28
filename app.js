@@ -808,9 +808,15 @@ function createReelCard(item, theme, videoData) {
     else { activeCard = card; loadAndPlayVideoElement(card); playReelAudio(item, card); }
   });
   card.querySelector('.btn-hooks')?.addEventListener('click', () => openHooksModal(card));
-  card.querySelector('.btn-share')?.addEventListener('click', () => prepareReelShare(card, 'share'));
-  card.querySelector('.btn-download')?.addEventListener('click', () => prepareReelShare(card, 'download'));
-  return card;
+
+card.querySelector('.btn-share')?.addEventListener('click', () => {
+  releaseShareLocks();
+  prepareReelShare(card, 'share');
+});
+card.querySelector('.btn-download')?.addEventListener('click', () => {
+  releaseShareLocks();
+  prepareReelShare(card, 'download');
+});
 }
 
 function setupIntersectionObserver() {
