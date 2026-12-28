@@ -817,7 +817,10 @@ card.querySelector('.btn-download')?.addEventListener('click', () => {
   releaseShareLocks();
   prepareReelShare(card, 'download');
 });
+
+  return card;
 }
+
 
 function setupIntersectionObserver() {
   if (reelObserver) reelObserver.disconnect();
