@@ -15,9 +15,10 @@ const closingHooksList = document.getElementById('closing-hooks-list');
 const btnCopyFullCaption = document.getElementById('btn-copy-full-caption');
 const btnCloseHooks = document.getElementById('btn-close-hooks');
 
-const RECITER_STORAGE_KEY = 'quran_reels_reciter_v39';
-const WISDOM_STORAGE_KEY = 'quran_reels_wisdom_v39';
+const RECITER_STORAGE_KEY = 'quran_reels_reciter_v42';
+const WISDOM_STORAGE_KEY = 'quran_reels_wisdom_v42';
 const SHARE_DURATION_SEC = 15;
+const SALAM_BRAND_THEME = { label: 'جبال وطبيعة', query: 'mountain valley nature', colors: ['#071526', '#0f2d4a'] };
 
 const RECITERS = [
   { id: 'alafasy', name: 'مشاري راشد العفاسي', folders: ['Alafasy_128kbps'], region: 'الخليج' },
@@ -33,30 +34,24 @@ const RECITERS = [
   { id: 'hani-rifai', name: 'هاني الرفاعي', folders: ['Hani_Rifai_192kbps', 'Alafasy_128kbps'], region: 'الخليج' },
   { id: 'salah-budair', name: 'صلاح البدير', folders: ['Salah_Al_Budair_128kbps', 'Alafasy_128kbps'], region: 'الخليج' },
   { id: 'ibrahim-akhdar', name: 'إبراهيم الأخضر', folders: ['Ibrahim_Akhdar_32kbps', 'Alafasy_128kbps'], region: 'الخليج' },
-  { id: 'abdul-basit-muj', name: 'عبد الباسط عبد الصمد (مجود)', folders: ['Abdul_Basit_Mujawwad_128kbps', 'Abdul_Basit_Murattal_192kbps', 'Alafasy_128kbps'], region: 'مصر' },
-  { id: 'abdul-basit-mur', name: 'عبد الباسط عبد الصمد (مرتل)', folders: ['Abdul_Basit_Murattal_192kbps', 'Alafasy_128kbps'], region: 'مصر' },
-  { id: 'husary-mur', name: 'محمود خليل الحصري (مرتل)', folders: ['Husary_128kbps', 'Alafasy_128kbps'], region: 'مصر' },
-  { id: 'husary-muj', name: 'محمود خليل الحصري (مجود)', folders: ['Husary_Mujawwad_128kbps', 'Husary_128kbps', 'Alafasy_128kbps'], region: 'مصر' },
-  { id: 'minshawy-muj', name: 'محمد صديق المنشاوي (مجود)', folders: ['Minshawy_Mujawwad_192kbps', 'Minshawy_Murattal_128kbps', 'Alafasy_128kbps'], region: 'مصر' },
-  { id: 'minshawy-mur', name: 'محمد صديق المنشاوي (مرتل)', folders: ['Minshawy_Murattal_128kbps', 'Alafasy_128kbps'], region: 'مصر' },
-  { id: 'mustafa-ismail', name: 'مصطفى إسماعيل', folders: ['Mustafa_Ismail_48kbps', 'Husary_128kbps', 'Alafasy_128kbps'], region: 'مصر' }
+  { id: 'abdul-basit-muj', name: 'عبد الباسط عبد الصمد (مجود)', folders: ['Abdul_Basit_Mujawwad_128kbps', 'Abdul_Basit_Murattal_192kbps'], region: 'مصر' },
+  { id: 'abdul-basit-mur', name: 'عبد الباسط عبد الصمد (مرتل)', folders: ['Abdul_Basit_Murattal_192kbps'], region: 'مصر' },
+  { id: 'husary-mur', name: 'محمود خليل الحصري (مرتل)', folders: ['Husary_128kbps'], region: 'مصر' },
+  { id: 'husary-muj', name: 'محمود خليل الحصري (مجود)', folders: ['Husary_Mujawwad_128kbps', 'Husary_128kbps'], region: 'مصر' },
+  { id: 'minshawy-muj', name: 'محمد صديق المنشاوي (مجود)', folders: ['Minshawy_Mujawwad_192kbps', 'Minshawy_Murattal_128kbps'], region: 'مصر' },
+  { id: 'minshawy-mur', name: 'محمد صديق المنشاوي (مرتل)', folders: ['Minshawy_Murattal_192kbps'], region: 'مصر' },
+  { id: 'mustafa-ismail', name: 'مصطفى إسماعيل', folders: ['Mustafa_Ismail_48kbps', 'Husary_128kbps'], region: 'مصر' }
 ];
 
-const SALAM_BRAND_THEME = {
-  label: 'هوية سَلَامْ الذهبية',
-  query: 'dark blue geometric lights',
-  colors: ['#061121', '#0f2744'],
-  accent: '#d4af37',
-  gridColor: 'rgba(212, 175, 55, 0.09)'
-};
-
 const BG_THEMES = [
-  SALAM_BRAND_THEME,
-  { label: 'شاطئ وأمواج', query: 'ocean waves beach shore', colors: ['#061121', '#0f2744'], accent: '#d4af37', gridColor: 'rgba(212, 175, 55, 0.08)' },
-  { label: 'أفق وغيوم الغروب', query: 'sunset clouds horizon', colors: ['#061121', '#142c4c'], accent: '#d4af37', gridColor: 'rgba(212, 175, 55, 0.08)' },
-  { label: 'مطر وأوراق شجر', query: 'rain drops leaves forest', colors: ['#061121', '#0d223d'], accent: '#d4af37', gridColor: 'rgba(212, 175, 55, 0.08)' },
-  { label: 'نجوم الليل', query: 'night stars sky trees', colors: ['#050e1c', '#0f2744'], accent: '#d4af37', gridColor: 'rgba(212, 175, 55, 0.08)' },
-  { label: 'نهر وشلال', query: 'river stream waterfall forest', colors: ['#061121', '#123254'], accent: '#d4af37', gridColor: 'rgba(212, 175, 55, 0.08)' }
+  { label: 'جبال ووديان', query: 'mountain valley mist nature', colors: ['#0f2027', '#203a43'] },
+  { label: 'سهول خضراء', query: 'green plains hills landscape', colors: ['#134e5e', '#2c5364'] },
+  { label: 'شاطئ وأمواج', query: 'ocean waves beach shore', colors: ['#0f2027', '#203a43'] },
+  { label: 'أفق وغيوم الغروب', query: 'sunset clouds horizon', colors: ['#1e3c72', '#2a5298'] },
+  { label: 'مطر وأوراق شجر', query: 'rain drops leaves forest', colors: ['#141e30', '#243b55'] },
+  { label: 'نجوم الليل', query: 'night stars sky trees', colors: ['#090a0f', '#1b2735'] },
+  { label: 'نهر وشلال', query: 'river stream waterfall forest', colors: ['#134e5e', '#2c5364'] },
+  { label: 'غروب على البحر', query: 'golden sunset sea waves', colors: ['#3a1c71', '#8e4466'] }
 ];
 
 const AERIAL_BLACKLIST = [
@@ -74,10 +69,10 @@ const QURAN_OPENING_HOOKS = [
 ];
 
 const QURAN_CLOSING_HOOKS = [
+  'احفظها وارجع لها وقت الحاجة 🔖',
   'شاركها بنية الصدقة الجارية 🤍',
   'اكتب «سبحان الله» في التعليقات 🌿',
   'أرسلها لمن تحب له الخير والطمأنينة ✨',
-  'احفظ المقطع ليكون شاهداً لك لا عليك 📖',
   'دع غيرك يرتاح قلبه بهذه التلاوة 🤲'
 ];
 
@@ -90,32 +85,10 @@ const WISDOM_OPENING_HOOKS = [
 ];
 
 const WISDOM_CLOSING_HOOKS = [
-  'احفظها لتعود إليها وقت الحاجة 🔖',
+  'احفظها وارجع لها 🔖',
   'أرسلها لصديق يحتاج سماعها اليوم 🤍',
   'شاركنا رأيك في التعليقات 💬',
   'شاركها ليعمّ الأثر الطيب ✨'
-];
-
-const COMFORT_OPENERS = [
-  'على مهلِك يا قلب..',
-  'رسالة طبطبة ليك النهاردة:',
-  'لو الدنيا ضاقت شوية، افتكر:',
-  'كلمة لجبر الخاطر قبل ما تنام:',
-  'مش كل تأخير حرمان، أحياناً:'
-];
-
-const COMFORT_CORES = [
-  'اللي ربنا كاتبهولك أطيب بكتير من اللي فاتك',
-  'خطوة صغيرة بصدق أحسن من وقفة خوف',
-  'تعبك مش رايح هدر، واللي جاي أهدى وأجمل',
-  'سَلّم أمرك للي يعلم وجعك قبل ما تتكلم',
-  'الراحة بتيجي في الوقت اللي قلبك بيستعد له'
-];
-
-const COMFORT_CLOSERS = [
-  'ربنا يجبر خاطرك جبراً يليق بك 🤍',
-  'اطمئن.. تدبير الله ألطف مما تظن ✨',
-  'خذ نفساً وكمّل طريقك بهدوء 🌿'
 ];
 
 const SURAH_META = [
@@ -151,11 +124,7 @@ const DEFAULT_WISDOMS = [
 ];
 
 const WISDOM_PALETTES = [
-  { color: '#fef3c7' },
-  { color: '#ffffff' },
-  { color: '#fde68a' },
-  { color: '#e0f2fe' },
-  { color: '#dcfce7' }
+  { color: '#ffffff' }, { color: '#fef3c7' }, { color: '#e0f2fe' }, { color: '#dcfce7' }, { color: '#fde68a' }
 ];
 
 let seenWisdomIndices = new Set();
@@ -164,12 +133,11 @@ try {
   seenWisdomIndices = new Set(Array.isArray(saved) ? saved : []);
 } catch {}
 
-const seenGeneratedComfort = new Set();
-
 let currentTab = 'quran';
-let selectedDurationSec = 15;
+let selectedDurationSec = 30;
 let videoPool = {};
 let activeAudio = null;
+let preloadAudio = null;
 let activeCard = null;
 let activeAyahIdx = 0;
 let highlightRafId = null;
@@ -177,6 +145,7 @@ let lastSpokenKey = '';
 let isLoadingMore = false;
 let isRecording = false;
 let pendingShareData = null;
+let shareTargetCard = null;
 let hooksModalCard = null;
 let reelObserver = null;
 
@@ -202,8 +171,8 @@ function updateDurationUI() {
 
   document.querySelectorAll('.reel-card').forEach(card => {
     const badge = card.querySelector('.bg-counter');
-    if (badge && card._theme && card._item) {
-      badge.textContent = `مشهد: ${card._theme.label} • ${SHARE_DURATION_SEC}ث • Full HD`;
+    if (badge && card._theme) {
+      badge.textContent = `مشهد: ${card._theme.label} • ${selectedDurationSec}ث • Full HD`;
     }
   });
 }
@@ -213,21 +182,13 @@ function showToast(msg, duration = 2500) {
   toastEl.textContent = msg;
   toastEl.classList.remove('hidden');
   clearTimeout(toastEl._t);
-  if (duration > 0) {
-    toastEl._t = setTimeout(() => toastEl.classList.add('hidden'), duration);
-  }
+  if (duration > 0) toastEl._t = setTimeout(() => toastEl.classList.add('hidden'), duration);
 }
 
 function pad3(n) { return String(n).padStart(3, '0'); }
 function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-
-function getSavedReciterMode() {
-  try { return localStorage.getItem(RECITER_STORAGE_KEY) || 'auto'; } catch { return 'auto'; }
-}
-function saveReciterMode(val) {
-  try { localStorage.setItem(RECITER_STORAGE_KEY, val); } catch {}
-}
-
+function getSavedReciterMode() { try { return localStorage.getItem(RECITER_STORAGE_KEY) || 'auto'; } catch { return 'auto'; } }
+function saveReciterMode(val) { try { localStorage.setItem(RECITER_STORAGE_KEY, val); } catch {} }
 function stripDiacritics(str) { return str.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, ''); }
 
 function getWordWeights(words) {
@@ -269,41 +230,8 @@ function pickRandomSurahClip() {
   return { surah, start, end: start + span - 1, name: `سُورَةُ ${name}`, fullSurah: false };
 }
 
-function generateInfiniteComfortPost() {
-  for (let attempt = 0; attempt < 25; attempt++) {
-    const opener = pickRandom(COMFORT_OPENERS);
-    const core = pickRandom(COMFORT_CORES);
-    const closer = pickRandom(COMFORT_CLOSERS);
-    const text = `${opener} ${core}. ${closer}`;
-    if (!seenGeneratedComfort.has(text)) {
-      seenGeneratedComfort.add(text);
-      if (seenGeneratedComfort.size > 400) seenGeneratedComfort.clear();
-      return {
-        type: 'wisdom',
-        badge: '✦ جبر خواطر • سَلَامْ ✦',
-        openingHook: pickRandom(WISDOM_OPENING_HOOKS),
-        closingHook: pickRandom(WISDOM_CLOSING_HOOKS),
-        text,
-        surahName: 'هوية سَلَامْ',
-        reciterName: 'دف إسلامي هادئ',
-        palette: { color: '#fef3c7' },
-        theme: SALAM_BRAND_THEME,
-        audioCandidates: []
-      };
-    }
-  }
-  return null;
-}
-
 function getNextWisdomItem() {
   const pool = getWisdomPool();
-  const useInfiniteComfort = Math.random() < 0.65;
-
-  if (useInfiniteComfort) {
-    const comfortItem = generateInfiniteComfortPost();
-    if (comfortItem) return comfortItem;
-  }
-
   if (seenWisdomIndices.size >= pool.length) seenWisdomIndices.clear();
   const remaining = [];
   for (let i = 0; i < pool.length; i++) if (!seenWisdomIndices.has(i)) remaining.push(i);
@@ -329,30 +257,13 @@ function getNextWisdomItem() {
 function createIslamicDafEngine(ctx, destination) {
   const compressor = ctx.createDynamicsCompressor();
   compressor.threshold.setValueAtTime(-16, ctx.currentTime);
-  compressor.knee.setValueAtTime(18, ctx.currentTime);
   compressor.ratio.setValueAtTime(3.5, ctx.currentTime);
 
   const masterGain = ctx.createGain();
   masterGain.gain.setValueAtTime(0.95, ctx.currentTime);
 
-  const delay = ctx.createDelay(0.4);
-  delay.delayTime.setValueAtTime(0.18, ctx.currentTime);
-  const delayFilter = ctx.createBiquadFilter();
-  delayFilter.type = 'lowpass';
-  delayFilter.frequency.setValueAtTime(750, ctx.currentTime);
-  const delayFeedback = ctx.createGain();
-  delayFeedback.gain.setValueAtTime(0.22, ctx.currentTime);
-  const wetGain = ctx.createGain();
-  wetGain.gain.setValueAtTime(0.26, ctx.currentTime);
-
   compressor.connect(masterGain);
   masterGain.connect(destination);
-  masterGain.connect(delay);
-  delay.connect(delayFilter);
-  delayFilter.connect(delayFeedback);
-  delayFeedback.connect(delay);
-  delayFilter.connect(wetGain);
-  wetGain.connect(destination);
 
   const noiseLen = Math.floor(ctx.sampleRate * 0.14);
   const noiseBuf = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
@@ -364,7 +275,6 @@ function createIslamicDafEngine(ctx, destination) {
     const g = ctx.createGain();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(155, time);
-    osc.frequency.exponentialRampToValueAtTime(78, time + 0.085);
     osc.frequency.exponentialRampToValueAtTime(64, time + 0.36);
     g.gain.setValueAtTime(0.001, time);
     g.gain.linearRampToValueAtTime(0.75 * level, time + 0.008);
@@ -376,18 +286,14 @@ function createIslamicDafEngine(ctx, destination) {
     const src = ctx.createBufferSource();
     src.buffer = noiseBuf;
     const bp = ctx.createBiquadFilter();
-    bp.type = 'bandpass'; bp.frequency.setValueAtTime(720, time); bp.Q.setValueAtTime(1.6, time);
+    bp.type = 'bandpass'; bp.frequency.setValueAtTime(720, time);
     const ng = ctx.createGain();
-    ng.gain.setValueAtTime(0.001, time);
-    ng.gain.linearRampToValueAtTime(0.36 * level, time + 0.004);
+    ng.gain.setValueAtTime(0.36 * level, time);
     ng.gain.exponentialRampToValueAtTime(0.001, time + 0.11);
     src.connect(bp); bp.connect(ng); ng.connect(compressor); src.start(time);
   }
 
-  const pattern = [
-    { kind: 'dum', level: 1.0 }, null, { kind: 'tak', level: 0.75 }, { kind: 'tak', level: 0.36 },
-    { kind: 'dum', level: 0.88 }, { kind: 'dum', level: 0.56 }, { kind: 'tak', level: 0.82 }, { kind: 'tak', level: 0.32 }
-  ];
+  const pattern = [{ kind: 'dum', level: 1.0 }, null, { kind: 'tak', level: 0.75 }, { kind: 'dum', level: 0.85 }];
   let step = 0;
   const playStep = () => {
     const beat = pattern[step % pattern.length];
@@ -433,10 +339,7 @@ async function getPixabayVideo(theme) {
       const data = await res.json();
       const hits = (data.hits || []).filter(h => !isAerialShot(h));
       videoPool[theme.query] = hits
-        .map(h => ({
-          previewUrl: h.videos?.medium?.url || h.videos?.small?.url || '',
-          hdUrl: h.videos?.large?.url || h.videos?.medium?.url || h.videos?.small?.url || ''
-        }))
+        .map(h => ({ previewUrl: h.videos?.medium?.url || h.videos?.small?.url || '' }))
         .filter(v => v.previewUrl);
     } catch { videoPool[theme.query] = []; }
   }
@@ -460,11 +363,10 @@ async function fetchItemByTab(tab) {
       badge: `✦ ${p.tag || 'بوست سَلَامْ'} ✦`,
       openingHook: pickRandom(WISDOM_OPENING_HOOKS),
       closingHook: pickRandom(WISDOM_CLOSING_HOOKS),
-      text: p.text || p.quote || '',
+      text: p.text || '',
       surahName: p.source || 'استوديو سَلَامْ',
       reciterName: 'دف إسلامي هادئ',
       palette: pickRandom(WISDOM_PALETTES),
-      theme: SALAM_BRAND_THEME,
       audioCandidates: []
     };
   }
@@ -496,7 +398,6 @@ async function fetchItemByTab(tab) {
     ayahsData: safeAyahs.map(t => ({ text: t, words: t.trim().split(/\s+/) })),
     surahName: `${clip.name} • ${clip.fullSurah ? 'سورة كاملة' : `آيات ${clip.start}-${clip.end}`}`,
     reciterName: reciter.name,
-    theme: SALAM_BRAND_THEME,
     audioCandidates: buildQuranAudioCandidates(clip, reciter),
     _clip: clip,
     _reciter: reciter
@@ -543,6 +444,7 @@ function stopActiveAudio() {
   clearWordHighlight();
   stopCalmAudio();
   if (activeAudio) { activeAudio.pause(); activeAudio.src = ''; activeAudio = null; }
+  if (preloadAudio) { preloadAudio.pause(); preloadAudio.src = ''; preloadAudio = null; }
 }
 
 function playReelAudio(item, card) {
@@ -550,41 +452,48 @@ function playReelAudio(item, card) {
   if (!item) return;
   if (item.type === 'wisdom') { startCalmAudio(); return; }
   const candidates = item.audioCandidates || [];
-  if (!candidates.length) { startCalmAudio(); return; }
+  if (!candidates.length) return;
 
   let folderIdx = 0;
   activeAyahIdx = 0;
-  const audio = new Audio();
-  audio.preload = 'auto';
-  activeAudio = audio;
+  const primary = new Audio();
+  preloadAudio = new Audio();
+  primary.preload = 'auto';
+  preloadAudio.preload = 'auto';
+  activeAudio = primary;
+
+  const getList = () => candidates[folderIdx] || [];
+  const preloadNext = () => {
+    const list = getList();
+    if (!list.length) return;
+    const nextUrl = list[(activeAyahIdx + 1) % list.length];
+    if (nextUrl && preloadAudio.src !== nextUrl) { preloadAudio.src = nextUrl; preloadAudio.load(); }
+  };
 
   const playCurrent = () => {
-    if (activeCard !== card || activeAudio !== audio) return;
-    const list = candidates[folderIdx] || [];
-    if (!list.length) { startCalmAudio(); return; }
+    if (activeCard !== card || activeAudio !== primary) return;
+    const list = getList();
+    if (!list.length) return;
     const firstWord = item.ayahsData?.[activeAyahIdx]?.words?.[0];
     if (firstWord) setCardSpokenWord(card, firstWord, `${activeAyahIdx}:0`);
-    audio.src = list[activeAyahIdx % list.length];
-    audio.play().catch(() => {});
+    primary.src = list[activeAyahIdx % list.length];
+    primary.play().catch(() => {});
+    preloadNext();
   };
 
-  audio.onerror = () => {
-    if (folderIdx + 1 < candidates.length) {
-      folderIdx++;
-      activeAyahIdx = 0;
-      playCurrent();
-    } else {
-      stopActiveAudio();
-      startCalmAudio();
-    }
+  primary.onerror = () => {
+    const list = getList();
+    if (folderIdx + 1 < candidates.length) { folderIdx++; activeAyahIdx = 0; playCurrent(); }
+    else if (activeAyahIdx + 1 < list.length) { activeAyahIdx++; playCurrent(); }
   };
-  audio.onended = () => {
-    const list = candidates[folderIdx] || [];
-    activeAyahIdx = (activeAyahIdx + 1) % Math.max(1, list.length);
+  primary.onended = () => {
+    const list = getList();
+    if (!list.length) return;
+    activeAyahIdx = (activeAyahIdx + 1) % list.length;
     playCurrent();
   };
   playCurrent();
-  startWordHighlightLoop(card, item, audio);
+  startWordHighlightLoop(card, item, primary);
 }
 
 function applyReciterToCard(card, reciterId) {
@@ -603,21 +512,10 @@ function applyReciterToCard(card, reciterId) {
   const metaEl = card.querySelector('.reel-meta');
   if (metaEl) metaEl.textContent = `${item.surahName} • ${item.reciterName}`;
 
-  document.querySelectorAll('.reel-card .reciter-select').forEach(sel => {
-    if (sel !== card.querySelector('.reciter-select')) sel.value = reciterId;
-  });
-
   activeCard = card;
-  card.classList.add('is-playing');
   loadAndPlayVideoElement(card);
   playReelAudio(item, card);
   showToast(`🎙️ القارئ: ${reciter.name}`);
-}
-
-function unloadVideoElement(vid) {
-  if (!vid) return;
-  vid.pause();
-  if (vid.hasAttribute('src')) { vid.removeAttribute('src'); vid.load(); }
 }
 
 function loadAndPlayVideoElement(card) {
@@ -629,7 +527,7 @@ function loadAndPlayVideoElement(card) {
 }
 
 function unloadAllBgVideos() {
-  document.querySelectorAll('.bg-video').forEach(unloadVideoElement);
+  document.querySelectorAll('.bg-video').forEach(vid => { vid.pause(); });
 }
 
 function buildFullCaption(item) {
@@ -646,75 +544,15 @@ function triggerFileDownload(url, filename) {
   showToast('✅ تم الحفظ بنجاح!');
 }
 
-async function copyTextSafely(text) {
-  if (!text) return false;
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch (_) {
-    try {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      const ok = document.execCommand('copy');
-      ta.remove();
-      return ok;
-    } catch (_) {
-      return false;
-    }
-  }
-}
-
-function drawSalamNavyGridBackground(ctx, w, h, theme = SALAM_BRAND_THEME) {
-  const colors = theme?.colors || SALAM_BRAND_THEME.colors;
-  const grad = ctx.createLinearGradient(0, 0, w, h);
-  grad.addColorStop(0, colors[0]);
-  grad.addColorStop(1, colors[1]);
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, w, h);
-
-  const step = Math.max(48, Math.round(w / 12));
-  ctx.save();
-  ctx.strokeStyle = theme?.gridColor || SALAM_BRAND_THEME.gridColor;
-  ctx.lineWidth = Math.max(1, w / 900);
-  for (let x = 0; x <= w; x += step) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, h);
-    ctx.stroke();
-  }
-  for (let y = 0; y <= h; y += step) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(w, y);
-    ctx.stroke();
-  }
-
-  const pad = Math.round(w * 0.055);
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.55)';
-  ctx.lineWidth = Math.max(2, w / 300);
-  ctx.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
-  ctx.restore();
-}
-
 function drawCoverVideo(ctx, videoEl, w, h) {
   if (!videoEl || videoEl.readyState < 2 || !videoEl.videoWidth || !videoEl.videoHeight) return false;
-  const vw = videoEl.videoWidth;
-  const vh = videoEl.videoHeight;
-  const scale = Math.max(w / vw, h / vh);
-  const sw = vw * scale;
-  const sh = vh * scale;
-  const dx = (w - sw) / 2;
-  const dy = (h - sh) / 2;
+  const scale = Math.max(w / videoEl.videoWidth, h / videoEl.videoHeight);
+  const sw = videoEl.videoWidth * scale;
+  const sh = videoEl.videoHeight * scale;
   try {
-    ctx.drawImage(videoEl, dx, dy, sw, sh);
+    ctx.drawImage(videoEl, (w - sw) / 2, (h - sh) / 2, sw, sh);
     return true;
-  } catch (_) {
-    return false;
-  }
+  } catch (_) { return false; }
 }
 
 function drawWrappedText(ctx, text, x, startY, maxWidth, lineHeight, maxLines = 4) {
@@ -722,31 +560,21 @@ function drawWrappedText(ctx, text, x, startY, maxWidth, lineHeight, maxLines = 
   const words = String(text).trim().split(/\s+/);
   const lines = [];
   let current = '';
-
   for (const word of words) {
     const test = current ? `${current} ${word}` : word;
-    if (ctx.measureText(test).width <= maxWidth || !current) {
-      current = test;
-    } else {
-      lines.push(current);
-      current = word;
-      if (lines.length >= maxLines) break;
-    }
+    if (ctx.measureText(test).width <= maxWidth || !current) current = test;
+    else { lines.push(current); current = word; if (lines.length >= maxLines) break; }
   }
   if (current && lines.length < maxLines) lines.push(current);
-
   let y = startY;
-  for (const line of lines) {
-    ctx.fillText(line, x, y);
-    y += lineHeight;
-  }
+  for (const line of lines) { ctx.fillText(line, x, y); y += lineHeight; }
   return y;
 }
 
 async function fetchCorsSafeVideoElement(url) {
   if (!url) return null;
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 3500);
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
   try {
     const res = await fetch(url, { mode: 'cors', signal: controller.signal });
     clearTimeout(timeoutId);
@@ -754,398 +582,167 @@ async function fetchCorsSafeVideoElement(url) {
     const blob = await res.blob();
     const objUrl = URL.createObjectURL(blob);
     const vid = document.createElement('video');
-    vid.muted = true;
-    vid.loop = true;
-    vid.playsInline = true;
-    vid.src = objUrl;
-    await new Promise((resolve) => {
-      vid.onloadeddata = resolve;
-      vid.onerror = resolve;
-      setTimeout(resolve, 1500);
-    });
+    vid.muted = true; vid.loop = true; vid.playsInline = true; vid.src = objUrl;
+    await new Promise((resolve) => { vid.onloadeddata = resolve; vid.onerror = resolve; setTimeout(resolve, 1800); });
     await vid.play().catch(() => {});
     return { vid, cleanup: () => { vid.pause(); vid.removeAttribute('src'); URL.revokeObjectURL(objUrl); } };
-  } catch (_) {
-    clearTimeout(timeoutId);
-    return null;
-  }
+  } catch (_) { clearTimeout(timeoutId); return null; }
 }
 
 function renderPosterFallbackCanvas(card) {
   const item = card?._item;
   const canvas = document.createElement('canvas');
-  canvas.width = 1080;
-  canvas.height = 1920;
+  canvas.width = 1080; canvas.height = 1920;
   const ctx = canvas.getContext('2d');
-
-  drawSalamNavyGridBackground(ctx, canvas.width, canvas.height, card?._theme || SALAM_BRAND_THEME);
-
-  ctx.textAlign = 'center';
-  ctx.direction = 'rtl';
-  ctx.fillStyle = '#fef3c7';
-  ctx.font = '700 44px Cairo, sans-serif';
+  ctx.fillStyle = (card?._theme || SALAM_BRAND_THEME).colors[0];
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.textAlign = 'center'; ctx.direction = 'rtl';
+  ctx.fillStyle = '#fef3c7'; ctx.font = '700 44px Cairo, sans-serif';
   drawWrappedText(ctx, item?.openingHook || '', canvas.width / 2, 240, 940, 64, 2);
-
-  const word = item?.type === 'quran'
-    ? (card?.dataset?.currentSpokenWord || item?.spokenWords?.[0] || '')
-    : (item?.text || '');
-  ctx.fillStyle = '#ffd700';
-  ctx.font = item?.type === 'quran' ? '700 132px Amiri, serif' : '700 66px Amiri, serif';
+  const word = item?.type === 'quran' ? (card?.dataset?.currentSpokenWord || item?.spokenWords?.[0] || '') : (item?.text || '');
+  ctx.fillStyle = '#ffd700'; ctx.font = item?.type === 'quran' ? '700 132px Amiri, serif' : '700 66px Amiri, serif';
   drawWrappedText(ctx, word, canvas.width / 2, 940, 960, 150, 3);
-
-  ctx.fillStyle = '#e0f2fe';
-  ctx.font = '600 38px Cairo, sans-serif';
-  drawWrappedText(ctx, `${item?.surahName || ''}${item?.reciterName ? ` • ${item.reciterName}` : ''}`, canvas.width / 2, 1460, 940, 52, 2);
-
-  ctx.fillStyle = '#dcfce7';
-  ctx.font = '700 42px Cairo, sans-serif';
+  ctx.fillStyle = '#dcfce7'; ctx.font = '700 42px Cairo, sans-serif';
   drawWrappedText(ctx, item?.closingHook || '', canvas.width / 2, 1680, 940, 58, 2);
-
-  return new Promise((resolve) => {
-    canvas.toBlob((blob) => {
-      if (blob) return resolve(blob);
-      try {
-        const dataUrl = canvas.toDataURL('image/png');
-        fetch(dataUrl).then(r => r.blob()).then(resolve).catch(() => resolve(null));
-      } catch (_) {
-        resolve(null);
-      }
-    }, 'image/png');
-  });
+  return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
 }
 
 async function attachMergedAudioTrack(audioCtx, dest, item) {
-  const attachDaf = () => {
-    try {
-      const daf = createIslamicDafEngine(audioCtx, dest);
-      return { attached: true, cleanup: () => daf.stop() };
-    } catch (_) {
-      return { attached: false, cleanup: () => {} };
-    }
-  };
-
   if (!audioCtx || !dest) return { attached: false, cleanup: () => {} };
-  if (item?.type === 'wisdom') return attachDaf();
-
-  const candidates = (item?.audioCandidates || []).flat().filter(Boolean);
-  if (!candidates.length) return attachDaf();
-
-  for (const audioSrc of candidates) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3500);
-    try {
-      const res = await fetch(audioSrc, { mode: 'cors', signal: controller.signal });
-      clearTimeout(timer);
-      if (!res.ok) continue;
-
-      const arrBuf = await res.arrayBuffer();
-      const decoded = await audioCtx.decodeAudioData(arrBuf);
-      const src = audioCtx.createBufferSource();
-      src.buffer = decoded;
-      src.loop = true;
-      src.connect(dest);
-      src.start(0);
-
-      return {
-        attached: true,
-        cleanup: () => {
-          try { src.stop(); } catch (_) {}
-          try { src.disconnect(); } catch (_) {}
-        }
-      };
-    } catch (_) {
-      clearTimeout(timer);
-    }
+  if (item?.type === 'wisdom') {
+    const daf = createIslamicDafEngine(audioCtx, dest);
+    return { attached: true, cleanup: () => daf.stop() };
   }
-
-  return attachDaf();
-}
-
-async function tryTranscodeToMp4(blob) {
-  if (typeof window.transcodeWebmToMp4 === 'function') {
+  for (const urls of item?.audioCandidates || []) {
     try {
-      const mp4Blob = await window.transcodeWebmToMp4(blob);
-      if (mp4Blob && mp4Blob.size > 5000) {
-        return { blob: mp4Blob, mime: 'video/mp4', ext: 'mp4', converted: true };
-      }
+      const decoded = await Promise.all(urls.map(async (url) => {
+        try {
+          const res = await fetch(url, { mode: 'cors' });
+          if (!res.ok) return null;
+          return await audioCtx.decodeAudioData(await res.arrayBuffer());
+        } catch (_) { return null; }
+      }));
+      const buffers = decoded.filter(Boolean);
+      if (!buffers.length) continue;
+      let cursor = audioCtx.currentTime + 0.12;
+      const sources = buffers.map((buffer) => {
+        const src = audioCtx.createBufferSource();
+        src.buffer = buffer; src.connect(dest); src.start(cursor);
+        cursor += buffer.duration;
+        return src;
+      });
+      return { attached: true, duration: cursor - audioCtx.currentTime, cleanup: () => sources.forEach(s => { try { s.stop(); } catch (_) {} }) };
     } catch (_) {}
   }
-  return { blob, mime: blob.type || 'video/webm', ext: 'webm', converted: false };
+  throw new Error('تعذر تحميل التلاوة');
 }
 
 async function buildMergedReelVideoBlob(card, durationSec = SHARE_DURATION_SEC) {
   const item = card?._item;
-  const videoUrl = card?.dataset?.previewUrl || item?.videoUrl || '';
+  const videoUrl = card?.dataset?.previewUrl || '';
   const canvas = document.createElement('canvas');
-  canvas.width = 1080;
-  canvas.height = 1920;
+  canvas.width = 1080; canvas.height = 1920;
   const ctx = canvas.getContext('2d');
-
-  if (typeof MediaRecorder === 'undefined' || typeof canvas.captureStream !== 'function') {
-    return { blob: null, audioAttached: false, reason: 'no-mediarecorder' };
-  }
-
-  const safeVideo = await fetchCorsSafeVideoElement(videoUrl);
-  const videoEl = safeVideo?.vid || card?.querySelector('video.bg-video');
+  if (typeof MediaRecorder === 'undefined') return { blob: null, audioAttached: false, reason: 'no-mediarecorder' };
 
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  let audioCtx = null;
-  let dest = null;
+  const audioCtx = new AudioCtx();
+  if (audioCtx.state === 'suspended') await audioCtx.resume().catch(() => {});
+  const dest = audioCtx.createMediaStreamDestination();
+
+  const safeVideo = await fetchCorsSafeVideoElement(videoUrl);
+  const videoEl = safeVideo?.vid || null;
   let audioTrackInfo = { attached: false, cleanup: () => {} };
+  try { audioTrackInfo = await attachMergedAudioTrack(audioCtx, dest, item); }
+  catch (err) { safeVideo?.cleanup?.(); await audioCtx.close().catch(() => {}); throw err; }
 
-  try {
-    audioCtx = new AudioCtx();
-    if (audioCtx.state === 'suspended') {
-      try { await audioCtx.resume(); } catch (_) {}
-    }
-    dest = audioCtx.createMediaStreamDestination();
-    audioTrackInfo = await attachMergedAudioTrack(audioCtx, dest, item);
-  } catch (_) {
-    audioTrackInfo = { attached: false, cleanup: () => {} };
-  }
+  if (audioTrackInfo.duration) durationSec = Math.min(Math.max(durationSec, audioTrackInfo.duration), 75);
 
-  const canvasStream = canvas.captureStream(30);
-  const mimeCandidates = [
-    'video/webm;codecs=vp8,opus',
-    'video/webm;codecs=vp9,opus',
-    'video/webm'
-  ];
-  const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
+  const mimeType = ['video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+  const stream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...(audioTrackInfo.attached ? dest.stream.getAudioTracks() : [])]);
+  const rec = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+  const chunks = [];
+  rec.ondataavailable = (e) => { if (e.data?.size > 0) chunks.push(e.data); };
+  const done = new Promise(r => { rec.onstop = () => r(new Blob(chunks, { type: rec.mimeType || mimeType || 'video/webm' })); });
+  rec.start(500);
 
-  const startRecorderWithTracks = (tracks) => {
-    const stream = new MediaStream(tracks);
-    let rec;
-    try {
-      rec = mimeType
-        ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 4500000 })
-        : new MediaRecorder(stream);
-    } catch (_) {
-      rec = new MediaRecorder(stream);
-    }
-    const localChunks = [];
-    rec.ondataavailable = (e) => {
-      if (e.data && e.data.size > 0) localChunks.push(e.data);
-    };
-    const done = new Promise((resolve) => {
-      rec.onstop = () => {
-        const type = rec.mimeType || mimeType || 'video/webm';
-        resolve(new Blob(localChunks, { type }));
-      };
-    });
-    rec.start(500);
-    return { rec, done, localChunks };
-  };
-
-  let session;
-  const audioTracks = audioTrackInfo.attached && dest ? dest.stream.getAudioTracks() : [];
-  try {
-    session = startRecorderWithTracks([...canvasStream.getVideoTracks(), ...audioTracks]);
-  } catch (_) {
-    try {
-      session = startRecorderWithTracks([...canvasStream.getVideoTracks()]);
-      audioTrackInfo.attached = false;
-    } catch (_) {
-      audioTrackInfo.cleanup();
-      safeVideo?.cleanup?.();
-      try { await audioCtx?.close(); } catch (_) {}
-      return { blob: null, audioAttached: false, reason: 'recorder-start-failed' };
-    }
-  }
-
-  const words = item?.spokenWords?.length
-    ? item.spokenWords
-    : String(item?.text || '').split(/\s+/).filter(Boolean);
-
+  const words = item?.spokenWords?.length ? item.spokenWords : String(item?.text || '').split(/\s+/).filter(Boolean);
   const startTime = performance.now();
   let rafId = null;
-
   const drawFrame = () => {
-    const elapsedSec = (performance.now() - startTime) / 1000;
-    const progress = Math.min(0.9999, elapsedSec / durationSec);
-
-    drawSalamNavyGridBackground(ctx, canvas.width, canvas.height, card?._theme || SALAM_BRAND_THEME);
-
-    const drewVideo = drawCoverVideo(ctx, videoEl, canvas.width, canvas.height);
-
-    const scrim = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    scrim.addColorStop(0, drewVideo ? 'rgba(6,17,33,0.52)' : 'rgba(6,17,33,0.22)');
-    scrim.addColorStop(0.5, drewVideo ? 'rgba(6,17,33,0.28)' : 'rgba(6,17,33,0.10)');
-    scrim.addColorStop(1, drewVideo ? 'rgba(6,17,33,0.62)' : 'rgba(6,17,33,0.28)');
-    ctx.fillStyle = scrim;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    ctx.textAlign = 'center';
-    ctx.direction = 'rtl';
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
-    ctx.shadowBlur = 18;
-    ctx.shadowOffsetY = 4;
-
-    ctx.fillStyle = '#fef3c7';
-    ctx.font = '700 44px Cairo, sans-serif';
+    const progress = Math.min(0.9999, ((performance.now() - startTime) / 1000) / durationSec);
+    const colors = card?._theme?.colors || ['#0f2027', '#203a43'];
+    const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    grad.addColorStop(0, colors[0]); grad.addColorStop(1, colors[1]);
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    drawCoverVideo(ctx, videoEl, canvas.width, canvas.height);
+    ctx.textAlign = 'center'; ctx.direction = 'rtl';
+    ctx.shadowColor = 'rgba(0,0,0,0.92)'; ctx.shadowBlur = 20;
+    ctx.fillStyle = '#fef3c7'; ctx.font = '700 44px Cairo, sans-serif';
     drawWrappedText(ctx, item?.openingHook || '', canvas.width / 2, 230, 940, 64, 2);
-
-    const activeWord = item?.type === 'quran'
-      ? (words[getActiveWordIndexByProgress(words, progress)] || '')
-      : (item?.text || '');
-
-    ctx.fillStyle = '#ffd700';
-    ctx.font = item?.type === 'quran' ? '700 132px Amiri, serif' : '700 66px Amiri, serif';
+    const activeWord = item?.type === 'quran' ? (words[getActiveWordIndexByProgress(words, progress)] || '') : (item?.text || '');
+    ctx.fillStyle = '#ffd700'; ctx.font = item?.type === 'quran' ? '700 132px Amiri, serif' : '700 66px Amiri, serif';
     drawWrappedText(ctx, activeWord, canvas.width / 2, 940, 960, item?.type === 'quran' ? 160 : 96, item?.type === 'quran' ? 2 : 5);
-
-    ctx.fillStyle = '#e0f2fe';
-    ctx.font = '600 38px Cairo, sans-serif';
-    const metaText = `${item?.surahName || ''}${item?.reciterName ? ` • ${item.reciterName}` : ''}`;
-    drawWrappedText(ctx, metaText, canvas.width / 2, 1460, 940, 52, 2);
-
-    ctx.fillStyle = '#dcfce7';
-    ctx.font = '700 42px Cairo, sans-serif';
+    ctx.fillStyle = '#dcfce7'; ctx.font = '700 42px Cairo, sans-serif';
     drawWrappedText(ctx, item?.closingHook || '', canvas.width / 2, 1680, 940, 58, 2);
-
     ctx.shadowBlur = 0;
-    ctx.shadowOffsetY = 0;
-
     rafId = requestAnimationFrame(drawFrame);
   };
-
   drawFrame();
-  await new Promise((r) => setTimeout(r, durationSec * 1000));
-
+  await new Promise(r => setTimeout(r, durationSec * 1000));
   cancelAnimationFrame(rafId);
-  try { session.rec.requestData(); } catch (_) {}
-  try { session.rec.stop(); } catch (_) {}
+  try { rec.stop(); } catch (_) {}
   audioTrackInfo.cleanup();
   safeVideo?.cleanup?.();
-  try { await audioCtx?.close(); } catch (_) {}
-
-  const blob = await Promise.race([
-    session.done,
-    new Promise((r) => setTimeout(() => r(new Blob(session.localChunks, { type: 'video/webm' })), 2500))
-  ]);
-
-  if (!blob || blob.size <= 5000) {
-    return { blob: null, audioAttached: false, reason: 'empty-blob' };
-  }
-
-  const transcoded = await tryTranscodeToMp4(blob);
-  return {
-    blob: transcoded.blob,
-    mime: transcoded.mime,
-    ext: transcoded.ext,
-    convertedToMp4: transcoded.converted,
-    audioAttached: audioTrackInfo.attached,
-    reason: 'ok'
-  };
+  await audioCtx.close().catch(() => {});
+  const blob = await done;
+  return { blob, audioAttached: audioTrackInfo.attached, reason: blob.size > 5000 ? 'ok' : 'empty-blob' };
 }
 
 async function prepareReelShare(card, mode = 'share') {
   const item = card?._item;
-  if (!item) return;
-  if (isRecording) {
-    showToast('⏳ جاري التجهيز حالياً، انتظر ثوانٍ...');
-    return;
-  }
-
+  if (!item || isRecording) return;
+  shareTargetCard = card;
   isRecording = true;
-  const shareBtn = card.querySelector('.btn-share');
-  const dlBtn = card.querySelector('.btn-download');
-  shareBtn?.classList.add('is-busy');
-  dlBtn?.classList.add('is-busy');
-
   const shareText = buildFullCaption(item);
-  await copyTextSafely(shareText);
-  showToast('⏳ جاري تجهيز الملف للمشاركة (نسخنا الكابشن)...', 16000);
+  try { await navigator.clipboard?.writeText(shareText); } catch (_) {}
+  showToast('⏳ جاري تجهيز الفيديو...', (selectedDurationSec + 5) * 1000);
 
-  let file = null;
-  let blobUrl = '';
-  let filename = `SalamReel_${Date.now()}.webm`;
-  let audioAttached = false;
-  let convertedToMp4 = false;
-  let reason = 'init';
-
+  let file = null, blobUrl = '', filename = `SalamReel_${Date.now()}.webm`, audioAttached = false;
   try {
-    const merged = await buildMergedReelVideoBlob(card, SHARE_DURATION_SEC);
-    reason = merged?.reason || 'unknown';
+    const merged = await buildMergedReelVideoBlob(card, selectedDurationSec);
     if (merged?.blob && merged.blob.size > 5000) {
-      audioAttached = Boolean(merged.audioAttached);
-      convertedToMp4 = Boolean(merged.convertedToMp4);
-      const mime = merged.mime || merged.blob.type || 'video/webm';
-      const ext = merged.ext || (mime.includes('mp4') ? 'mp4' : 'webm');
-      filename = `SalamReel_15s_${Date.now()}.${ext}`;
-      file = new File([merged.blob], filename, { type: mime });
+      audioAttached = merged.audioAttached;
+      const ext = (merged.blob.type || '').includes('mp4') ? 'mp4' : 'webm';
+      filename = `SalamReel_${selectedDurationSec}s_${Date.now()}.${ext}`;
+      file = new File([merged.blob], filename, { type: merged.blob.type || 'video/webm' });
       blobUrl = URL.createObjectURL(merged.blob);
     }
-  } catch (err) {
-    reason = err?.name || 'merge-error';
-  }
+  } catch (_) {}
 
   if (!file) {
-    try {
-      const imgBlob = await renderPosterFallbackCanvas(card);
-      if (imgBlob && imgBlob.size > 500) {
-        filename = `SalamReel_${Date.now()}.png`;
-        file = new File([imgBlob], filename, { type: 'image/png' });
-        blobUrl = URL.createObjectURL(imgBlob);
-      }
-    } catch (_) {}
+    const imgBlob = await renderPosterFallbackCanvas(card);
+    if (imgBlob) {
+      filename = `SalamReel_${Date.now()}.png`;
+      file = new File([imgBlob], filename, { type: 'image/png' });
+      blobUrl = URL.createObjectURL(imgBlob);
+    }
   }
 
-  if (pendingShareData?.url) {
-    URL.revokeObjectURL(pendingShareData.url);
-  }
-  pendingShareData = { file, shareText, url: blobUrl, filename, audioAttached, convertedToMp4, reason };
-
+  if (pendingShareData?.url) URL.revokeObjectURL(pendingShareData.url);
+  pendingShareData = { file, shareText, url: blobUrl, filename, audioAttached };
   isRecording = false;
-  shareBtn?.classList.remove('is-busy');
-  dlBtn?.classList.remove('is-busy');
 
-  if (mode === 'download') {
-    if (blobUrl) {
-      triggerFileDownload(blobUrl, filename);
-    } else {
-      const txtBlob = new Blob([shareText], { type: 'text/plain;charset=utf-8' });
-      const txtUrl = URL.createObjectURL(txtBlob);
-      triggerFileDownload(txtUrl, `SalamReel_${Date.now()}.txt`);
-      setTimeout(() => URL.revokeObjectURL(txtUrl), 5000);
-    }
-    return;
-  }
-
-  if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: 'استوديو سَلَامْ', text: shareText });
-      showToast(convertedToMp4 ? '✅ تمت مشاركة MP4' : '✅ تمت المشاركة بالملف');
-      return;
-    } catch (err) {
-      if (err?.name === 'AbortError') {
-        showToast('تم إلغاء المشاركة');
-        return;
-      }
-    }
-  }
-
-  if (navigator.share) {
-    try {
-      await navigator.share({ title: 'استوديو سَلَامْ', text: shareText });
-      showToast('✅ تمت مشاركة النص (والملف جاهز للحفظ من النافذة)');
-      return;
-    } catch (_) {}
-  }
-
-  if (shareModal) {
-    shareModal.classList.remove('hidden');
-  } else if (blobUrl) {
-    triggerFileDownload(blobUrl, filename);
-  }
+  if (mode === 'download' && blobUrl) { triggerFileDownload(blobUrl, filename); return; }
+  shareModal?.classList.remove('hidden');
 }
 
 function openHooksModal(card) {
   const item = card?._item;
   if (!item || !hooksModal) return;
   hooksModalCard = card;
-
   const openingPool = item.type === 'wisdom' ? WISDOM_OPENING_HOOKS : QURAN_OPENING_HOOKS;
   const closingPool = item.type === 'wisdom' ? WISDOM_CLOSING_HOOKS : QURAN_CLOSING_HOOKS;
-
   const renderList = (el, list, field) => {
     if (!el) return;
     el.innerHTML = '';
@@ -1159,132 +756,97 @@ function openHooksModal(card) {
         const target = card.querySelector(field === 'openingHook' ? '.opening-hook' : '.closing-hook');
         if (target) target.textContent = hook;
         openHooksModal(card);
-        showToast('تم تحديث الهوك');
       });
       el.appendChild(btn);
     });
   };
-
   renderList(openingHooksList, openingPool, 'openingHook');
   renderList(closingHooksList, closingPool, 'closingHook');
   hooksModal.classList.remove('hidden');
 }
 
 function buildReciterSelectHtml(currentId) {
-  const options = [
-    `<option value="auto"${currentId === 'auto' ? ' selected' : ''}>🎲 قارئ تلقائي (عشوائي)</option>`,
-    ...RECITERS.map(r => `<option value="${r.id}"${currentId === r.id ? ' selected' : ''}>🎙️ ${r.name}</option>`)
-  ].join('');
-  return `<select class="reciter-select" aria-label="اختيار القارئ">${options}</select>`;
+  return `<select class="reciter-select" aria-label="اختيار القارئ">
+    <option value="auto"${currentId === 'auto' ? ' selected' : ''}>🎲 قارئ تلقائي (عشوائي)</option>
+    ${RECITERS.map(r => `<option value="${r.id}"${currentId === r.id ? ' selected' : ''}>🎙️ ${r.name}</option>`).join('')}
+  </select>`;
 }
 
 function createReelCard(item, theme, videoData) {
   const card = document.createElement('article');
   card.className = 'reel-card';
-  card._item = item;
-  card._theme = theme || SALAM_BRAND_THEME;
+  card._item = item; card._theme = theme;
   card.dataset.previewUrl = videoData?.previewUrl || '';
-  card.style.background = 'linear-gradient(160deg, #061121, #0f2744)';
+  card.style.background = `linear-gradient(160deg, ${theme.colors[0]}, ${theme.colors[1]})`;
 
-  const textColor = item.palette?.color || '#fef3c7';
   const initialWord = item.type === 'quran' ? (item.spokenWords?.[0] || '') : '';
-  const savedMode = getSavedReciterMode();
-
-  const centerBlockHtml = item.type === 'quran'
-    ? `<p class="live-spoken-word" aria-live="polite">${initialWord}</p>`
-    : `<h2 class="reel-text" style="color:${textColor}">${item.text}</h2>`;
-
-  const reciterSelectHtml = item.type === 'quran' ? buildReciterSelectHtml(savedMode) : '';
-
   card.innerHTML = `
     <video class="bg-video" muted loop playsinline preload="metadata"></video>
     <div class="bg-scrim"></div>
     <div class="reel-top-meta">
       <span class="reel-badge">${item.badge}</span>
-      <span class="bg-counter">مشهد: ${(theme || SALAM_BRAND_THEME).label} • ${SHARE_DURATION_SEC}ث • Full HD</span>
+      <span class="bg-counter">مشهد: ${theme.label} • ${selectedDurationSec}ث • Full HD</span>
     </div>
     <div class="reel-content">
       <p class="opening-hook">${item.openingHook}</p>
-      ${centerBlockHtml}
+      ${item.type === 'quran' ? `<p class="live-spoken-word">${initialWord}</p>` : `<h2 class="reel-text" style="color:${item.palette?.color || '#fff'}">${item.text}</h2>`}
       <p class="reel-meta">${item.surahName}${item.reciterName ? ` • ${item.reciterName}` : ''}</p>
-      ${reciterSelectHtml}
+      ${item.type === 'quran' ? buildReciterSelectHtml(getSavedReciterMode()) : ''}
       <p class="closing-hook">${item.closingHook}</p>
     </div>
     <div class="reel-actions">
-      <button type="button" class="btn-play" title="تشغيل/إيقاف">▶ تشغيل</button>
-      <button type="button" class="btn-hooks" title="تغيير الهوكات">✦ هوكات</button>
-      <button type="button" class="btn-share" title="مشاركة الفيديو">↗ مشاركة</button>
-      <button type="button" class="btn-download" title="تحميل الفيديو">⬇ حفظ</button>
+      <button type="button" class="btn-play">▶ تشغيل</button>
+      <button type="button" class="btn-hooks">✦ هوكات</button>
+      <button type="button" class="btn-share">↗ مشاركة</button>
+      <button type="button" class="btn-download">⬇ حفظ</button>
     </div>
   `;
 
-  card.querySelector('.reciter-select')?.addEventListener('change', (e) => {
-    applyReciterToCard(card, e.target.value);
-  });
-
+  card.querySelector('.reciter-select')?.addEventListener('change', (e) => applyReciterToCard(card, e.target.value));
   card.querySelector('.btn-play')?.addEventListener('click', () => {
-    if (activeCard === card && activeAudio && !activeAudio.paused) {
-      stopActiveAudio();
-      card.classList.remove('is-playing');
-    } else {
-      document.querySelectorAll('.reel-card.is-playing').forEach(c => c.classList.remove('is-playing'));
-      activeCard = card;
-      card.classList.add('is-playing');
-      loadAndPlayVideoElement(card);
-      playReelAudio(item, card);
-    }
+    if (activeCard === card && activeAudio && !activeAudio.paused) stopActiveAudio();
+    else { activeCard = card; loadAndPlayVideoElement(card); playReelAudio(item, card); }
   });
-
   card.querySelector('.btn-hooks')?.addEventListener('click', () => openHooksModal(card));
   card.querySelector('.btn-share')?.addEventListener('click', () => prepareReelShare(card, 'share'));
   card.querySelector('.btn-download')?.addEventListener('click', () => prepareReelShare(card, 'download'));
-
   return card;
 }
 
 function setupIntersectionObserver() {
   if (reelObserver) reelObserver.disconnect();
+  let lastAppendAt = 0;
   reelObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       const card = entry.target;
+      const vid = card.querySelector('.bg-video');
       if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
         activeCard = card;
         loadAndPlayVideoElement(card);
       } else {
-        unloadVideoElement(card.querySelector('.bg-video'));
+        vid?.pause();
         if (activeCard === card) stopActiveAudio();
       }
     });
-
-    const cards = [...document.querySelectorAll('.reel-card')];
-    const lastCard = cards[cards.length - 1];
-    if (lastCard && lastCard.getBoundingClientRect().top < window.innerHeight * 1.6) {
-      appendReels(3);
-    }
+    if (!reelsContainer || isLoadingMore) return;
+    const nearBottom = reelsContainer.scrollHeight - reelsContainer.scrollTop <= reelsContainer.clientHeight * 2.2;
+    if (nearBottom && Date.now() - lastAppendAt > 1500) { lastAppendAt = Date.now(); appendReels(2); }
   }, { threshold: [0.2, 0.65] });
 }
 
 async function appendReels(count = 4) {
-  if (!reelsContainer || isLoadingMore) return;
+  if (reelsContainer?.classList.contains('hidden') || isLoadingMore) return;
   isLoadingMore = true;
   try {
     for (let i = 0; i < count; i++) {
       const theme = pickRandom(BG_THEMES);
-      const [item, videoData] = await Promise.all([
-        fetchItemByTab(currentTab),
-        getPixabayVideo(theme)
-      ]);
+      const [item, videoData] = await Promise.all([fetchItemByTab(currentTab), getPixabayVideo(theme)]);
       const card = createReelCard(item, theme, videoData);
       reelsContainer.appendChild(card);
       reelObserver?.observe(card);
-      if (i === 0 && reelsContainer.children.length === 1) {
-        activeCard = card;
-        loadAndPlayVideoElement(card);
-      }
+      if (i === 0 && reelsContainer.children.length === 1) { activeCard = card; loadAndPlayVideoElement(card); }
     }
-  } finally {
-    isLoadingMore = false;
-  }
+  } finally { isLoadingMore = false; }
 }
 
 async function renderFeed(tab = currentTab) {
@@ -1304,8 +866,10 @@ function initControls() {
       tabsContainer.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
       const postsStudio = document.getElementById('posts-studio');
       if (tab === 'posts' && postsStudio) {
+        stopActiveAudio(); unloadAllBgVideos();
         reelsContainer?.classList.add('hidden');
         postsStudio.classList.remove('hidden');
+        document.dispatchEvent(new CustomEvent('salam:posts-opened'));
       } else {
         postsStudio?.classList.add('hidden');
         reelsContainer?.classList.remove('hidden');
@@ -1316,83 +880,29 @@ function initControls() {
 
   durationBar?.querySelectorAll('.dur-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      selectedDurationSec = Number(btn.dataset.sec) || 15;
+      selectedDurationSec = Number(btn.dataset.sec) || 30;
       updateDurationUI();
       showToast(`تم ضبط المدة على ${selectedDurationSec} ثانية`);
     });
   });
 
   btnCloseModal?.addEventListener('click', () => shareModal?.classList.add('hidden'));
-
   btnNativeShare?.addEventListener('click', async () => {
-    if (!pendingShareData) {
-      showToast('⚠️ اضغط مشاركة على الكارت الأول لتجهيز الملف');
-      return;
-    }
-    const { file, shareText, audioAttached, convertedToMp4 } = pendingShareData;
+    if (!pendingShareData) return;
+    const { file, shareText } = pendingShareData;
     try {
-      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: 'استوديو سَلَامْ', text: shareText });
-        showToast(convertedToMp4 ? '✅ تمت مشاركة MP4' : (audioAttached ? '✅ تمت المشاركة بالصوت' : '✅ تمت المشاركة'));
-        return;
-      }
-      if (navigator.share) {
-        await navigator.share({ title: 'استوديو سَلَامْ', text: shareText });
-        showToast('✅ تمت مشاركة النص (والكابشن منسوخ)');
-        return;
-      }
-      await copyTextSafely(shareText);
-      showToast('📋 تم نسخ الكابشن؛ استخدم زر الحفظ لتنزيل الملف');
-    } catch (err) {
-      if (err?.name !== 'AbortError') {
-        await copyTextSafely(shareText);
-        showToast('⚠️ تعذرت المشاركة المباشرة؛ تم نسخ الكابشن');
-      }
-    }
-  });
-
-  btnFallbackSave?.addEventListener('click', async () => {
-    if (!pendingShareData) {
-      showToast('⚠️ لا يوجد ملف جاهز بعد، اضغط مشاركة أولاً');
-      return;
-    }
-
-    if (pendingShareData.url) {
-      triggerFileDownload(pendingShareData.url, pendingShareData.filename || `SalamReel_15s_${Date.now()}.webm`);
-      return;
-    }
-
-    try {
-      const targetCard = hooksModalCard || activeCard || document.querySelector('.reel-card');
-      if (targetCard) {
-        const imgBlob = await renderPosterFallbackCanvas(targetCard);
-        if (imgBlob && imgBlob.size > 500) {
-          const url = URL.createObjectURL(imgBlob);
-          triggerFileDownload(url, `SalamReel_${Date.now()}.png`);
-          setTimeout(() => URL.revokeObjectURL(url), 5000);
-          return;
-        }
-      }
+      if (file && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'استوديو سَلَامْ', text: shareText });
+      else if (navigator.share) await navigator.share({ title: 'استوديو سَلَامْ', text: shareText });
     } catch (_) {}
-
-    const caption = pendingShareData.shareText || '';
-    if (caption) {
-      await copyTextSafely(caption);
-      const txtBlob = new Blob([caption], { type: 'text/plain;charset=utf-8' });
-      const txtUrl = URL.createObjectURL(txtBlob);
-      triggerFileDownload(txtUrl, `SalamReel_${Date.now()}.txt`);
-      setTimeout(() => URL.revokeObjectURL(txtUrl), 5000);
-      return;
-    }
-
-    showToast('⚠️ تعذّر إنشاء الملف على هذا المتصفح');
   });
-
+  btnFallbackSave?.addEventListener('click', () => {
+    if (pendingShareData?.url) triggerFileDownload(pendingShareData.url, pendingShareData.filename);
+    else showToast('⚠️ لا يوجد ملف جاهز بعد');
+  });
   btnCloseHooks?.addEventListener('click', () => hooksModal?.classList.add('hidden'));
   btnCopyFullCaption?.addEventListener('click', async () => {
     if (!hooksModalCard?._item) return;
-    const caption = buildFullCaption(hooksModalCard._item);
-    await copyTextSafely(caption);
+    try { await navigator.clipboard?.writeText(buildFullCaption(hooksModalCard._item)); } catch (_) {}
     showToast('✅ تم نسخ الكابشن كامل');
   });
 }
@@ -1403,3 +913,135 @@ window.addEventListener('DOMContentLoaded', () => {
   updateDurationUI();
   renderFeed('quran');
 });
+/* === Salam Complete Patch: Plans, Infinite Posts, Audio & Share Guard === */
+(() => {
+  const FALLBACK_PLANS = [
+    {
+      tag: 'تدبر وخطط #1',
+      text: 'اليوم 1: سورة ق بتدبر • اليوم 2: قصة يوسف • اليوم 3: عباد الرحمن • الأيام 4–10: ورد ثابت.',
+      source: 'سَلَامْ',
+      colors: ['#071526', '#163a5f']
+    },
+    {
+      tag: 'تدبر وخطط #2',
+      text: 'اقرأ بتأنٍ لا هذّاً، ودوّن أثر آية واحدة يومياً قبل النوم.',
+      source: 'سَلَامْ',
+      colors: ['#0b2e26', '#195446']
+    }
+  ];
+
+  function releaseShareLocks() {
+    try { isRecording = false; } catch (_) {}
+    document
+      .querySelectorAll('.reel-actions button.is-busy, .studio-btn.is-busy')
+      .forEach((btn) => btn.classList.remove('is-busy'));
+  }
+
+  function getPlansPool() {
+    if (Array.isArray(window.SALAM_PLANS_LIBRARY) && window.SALAM_PLANS_LIBRARY.length) {
+      return window.SALAM_PLANS_LIBRARY;
+    }
+    return FALLBACK_PLANS;
+  }
+
+  window.salamSafeShare = async function salamSafeShare(payload = {}) {
+    releaseShareLocks();
+    const title = payload.title || 'سَلَامْ — تدبر وخطط';
+    const text = (payload.text || '').trim();
+    if (text) {
+      try { await navigator.clipboard?.writeText(text); } catch (_) {}
+    }
+
+    try {
+      if (payload.file && navigator.canShare && navigator.canShare({ files: [payload.file] })) {
+        await navigator.share({ files: [payload.file], title, text });
+        showToast('✅ تمت المشاركة');
+        return true;
+      }
+    } catch (_) {}
+
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, text });
+        showToast('✅ تمت المشاركة');
+        return true;
+      }
+    } catch (_) {}
+
+    if (typeof payload.fallbackDownload === 'function') {
+      try { payload.fallbackDownload(); } catch (_) {}
+    }
+    showToast('📋 تم نسخ النص للمشاركة');
+    return false;
+  };
+
+  // تحسين الانتقال السريع عند تعذر تحميل آية لتقليل السكتة
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('DOMContentLoaded', () => {
+      releaseShareLocks();
+
+      const plansBtn = document.querySelector('#category-tabs [data-tab="plans"], [data-tab="plans"]');
+      if (plansBtn && !plansBtn.dataset.salamBound) {
+        plansBtn.dataset.salamBound = '1';
+        plansBtn.addEventListener('click', () => {
+          releaseShareLocks();
+          const pool = getPlansPool();
+          const picked = pool[Math.floor(Math.random() * pool.length)];
+          const studio = document.getElementById('posts-studio');
+          if (studio) studio.classList.add('hidden');
+
+          document.dispatchEvent(new CustomEvent('salam:plans-selected', {
+            detail: { plans: pool, item: picked }
+          }));
+
+          if (reelsContainer && !reelsContainer.querySelector('[data-salam-plan-card]')) {
+            const card = document.createElement('article');
+            card.className = 'reel-card';
+            card.dataset.salamPlanCard = '1';
+            card._theme = { label: 'تدبر وخطط', colors: picked.colors || ['#071526', '#163a5f'] };
+            card._item = {
+              type: 'wisdom',
+              badge: `✦ ${picked.tag || 'تدبر وخطط'} ✦`,
+              openingHook: 'خطة عملية للثبات مع القرآن 🌿',
+              closingHook: 'احفظها وابدأ اليوم 🔖',
+              text: picked.text,
+              surahName: picked.source || 'سَلَامْ',
+              reciterName: 'دف إسلامي هادئ',
+              audioCandidates: []
+            };
+            card.innerHTML = `
+              <div class="bg-scrim"></div>
+              <div class="reel-top-meta"><span class="reel-badge">${card._item.badge}</span></div>
+              <div class="reel-content">
+                <div class="reel-text">${card._item.text}</div>
+                <div class="reel-meta">${card._item.surahName}</div>
+              </div>
+            `;
+            reelsContainer.prepend(card);
+            activeCard = card;
+            playReelAudio(card._item, card);
+          }
+        });
+      }
+
+      if (btnNativeShare && !btnNativeShare.dataset.salamSafeBound) {
+        btnNativeShare.dataset.salamSafeBound = '1';
+        btnNativeShare.addEventListener('click', () => {
+          if (!pendingShareData) return;
+          window.salamSafeShare({
+            file: pendingShareData.file,
+            text: pendingShareData.shareText,
+            fallbackDownload: () => {
+              if (pendingShareData?.url) {
+                triggerFileDownload(pendingShareData.url, pendingShareData.filename || 'SalamReel.webm');
+              }
+            }
+          });
+        });
+      }
+    });
+
+    window.addEventListener('error', releaseShareLocks);
+    window.addEventListener('unhandledrejection', releaseShareLocks);
+  }
+})();
