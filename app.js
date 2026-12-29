@@ -1142,26 +1142,27 @@ async function handlePlatformShare(platform, card) {
   const bodyText = `${title}\n${item.text || item.translation || ''}`.trim();
   const fullShareText = `${bodyText}\n${shareUrl}`.trim();
   const hint = document.getElementById('shareModalHint');
-
-  try {
+try {
     const mp4File = typeof getPreparedShareFile === 'function'
       ? await getPreparedShareFile(card).catch(() => null)
       : null;
 
     if (platform === 'native') {
-      if (mp4File && navigator.canShare && navigator.canShare({ files: [mp4File] })) {
-        await navigator.share({ title, text: bodyText, files: [mp4File] });
-        closeShareModal();
-        return;
+      try {
+        if (mp4File && navigator.canShare && navigator.canShare({ files: [mp4File] })) {
+          await navigator.share({ title, text: bodyText, files: [mp4File] });
+          closeShareModal();
+          return;
+        }
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
       }
-      if (navigator.share) {
-        await navigator.share({ title, text: bodyText, url: shareUrl });
-        closeShareModal();
-        return;
+
+      if (hint) {
+        hint.textContent = 'ملف MP4 غير جاهز للمشاركة المباشرة على المتصفح ده؛ استخدم حفظ/تنزيل أو نسخ النص والرابط.';
       }
-      if (hint) hint.textContent = 'المتصفح لا يدعم المشاركة المباشرة هنا؛ جرّب واتساب أو نسخ الرابط.';
       return;
-    
+    }
 
     if (platform === 'whatsapp') {
       window.open(`https://wa.me/?text=${encodeURIComponent(fullShareText)}`, '_blank', 'noopener,noreferrer');
@@ -1174,26 +1175,46 @@ async function handlePlatformShare(platform, card) {
       closeShareModal();
       return;
     }
+  
 
-    if (platform === 'tiktok') {
+if (platform === 'tiktok') {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(fullShareText).catch(() => {});
       }
       window.open('https://www.tiktok.com/upload', '_blank', 'noopener,noreferrer');
-      if (hint) hint.textContent = 'تم نسخ النص والرابط، وفتحنا تيك توك (لو هتشارك فيديو كامل من الموبايل استخدم «مشاركة الهاتف / ملف»).';
+      if (hint) {
+        hint.textContent = 'لمشاركة فيديو كامل من الموبايل استخدم «مشاركة الهاتف / ملف».';
+      }
       return;
     }
 
-  if (platform === 'copy') {
+if (platform === 'copy') {
       if (navigator.clipboard?.writeText) {
         try {
           await navigator.clipboard.writeText(fullShareText);
-          if (hint) hint.textContent = 'تم نسخ النص والرابط بنجاح.';
+          if (hint) {
+            hint.textContent = 'تم نسخ النص والرابط بنجاح.';
+          }
+          return;
         } catch {
-          if (hint) hint.textContent = 'تعذر النسخ تلقائياً؛ انسخ الرابط من شريط العنوان.';
+          // fallback below
         }
       }
-    }
+      const ta = document.createElement('textarea');
+      ta.value = fullShareText;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const copied = document.execCommand('copy');
+      document.body.removeChild(ta);
+if (hint) {
+        hint.textContent = copied
+          ? '\u062A\u0645 \u0646\u0633\u062E \u0627\u0644\u0646\u0635 \u0648\u0627\u0644\u0631\u0627\u0628\u0637 \u0628\u0646\u062C\u0627\u062D.'
+          : '\u062A\u0639\u0630\u0631 \u0627\u0644\u0646\u0633\u062E \u062A\u0644\u0642\u0627\u0626\u064A\u0627\u064B\u061B \u0627\u0646\u0633\u062E \u0627\u0644\u0631\u0627\u0628\u0637 \u0645\u0646 \u0634\u0631\u064A\u0637 \u0627\u0644\u0639\u0646\u0648\u0627\u0646.';
+      }
+      return;
     }
   } finally {
     if (typeof releaseShareLocks === 'function') {
