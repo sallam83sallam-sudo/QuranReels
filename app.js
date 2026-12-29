@@ -1154,7 +1154,7 @@ async function handlePlatformShare(platform, card) {
       }
       if (hint) hint.textContent = 'المتصفح لا يدعم المشاركة المباشرة هنا؛ جرّب واتساب أو نسخ الرابط.';
       return;
-    }
+    
 
     if (platform === 'whatsapp') {
       window.open(`https://wa.me/?text=${encodeURIComponent(fullShareText)}`, '_blank', 'noopener,noreferrer');
