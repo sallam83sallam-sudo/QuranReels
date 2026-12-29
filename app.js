@@ -811,7 +811,7 @@ function createReelCard(item, theme, videoData) {
 
 card.querySelector('.btn-share')?.addEventListener('click', () => {
   releaseShareLocks();
-  prepareReelShare(card, 'share');
+openShareModal(card);
 });
 card.querySelector('.btn-download')?.addEventListener('click', () => {
   releaseShareLocks();
@@ -1064,3 +1064,133 @@ window.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('unhandledrejection', releaseShareLocks);
   }
 })();
+let activeShareCard = null;
+
+function ensureShareModal() {
+  let modal = document.getElementById('sharePlatformModal');
+  if (modal) return modal;
+
+  modal = document.createElement('div');
+  modal.id = 'sharePlatformModal';
+  modal.className = 'share-modal hidden';
+  modal.innerHTML = `
+    <div class="share-modal-backdrop" data-close-share></div>
+    <div class="share-modal-box" role="dialog" aria-label="اختيار منصة المشاركة">
+      <div class="share-modal-header">
+        <span>مشاركة الريلز</span>
+        <button type="button" class="share-close-btn" data-close-share aria-label="إغلاق">✕</button>
+      </div>
+      <div class="share-modal-actions">
+        <button type="button" class="share-opt-btn" data-platform="whatsapp">واتساب</button>
+        <button type="button" class="share-opt-btn" data-platform="facebook">فيسبوك</button>
+        <button type="button" class="share-opt-btn" data-platform="tiktok">تيك توك (نسخ + فتح)</button>
+        <button type="button" class="share-opt-btn" data-platform="native">مشاركة الهاتف / ملف</button>
+        <button type="button" class="share-opt-btn" data-platform="copy">نسخ النص والرابط</button>
+      </div>
+      <p class="share-modal-hint" id="shareModalHint"></p>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  modal.addEventListener('click', async (e) => {
+    if (e.target.matches('[data-close-share]')) {
+      closeShareModal();
+      return;
+    }
+
+    const btn = e.target.closest('[data-platform]');
+    if (!btn || !activeShareCard) return;
+
+    const platform = btn.dataset.platform;
+    await handlePlatformShare(platform, activeShareCard);
+  });
+
+  return modal;
+}
+
+function openShareModal(card) {
+  activeShareCard = card;
+  const modal = ensureShareModal();
+  const hint = modal.querySelector('#shareModalHint');
+  if (hint) {
+    hint.textContent = 'على الموبايل: «مشاركة الهاتف / ملف» هي الأنسب لو الملف جاهز. على تيك توك: بننسخ النص والرابط ونفتح الرفع.';
+  }
+  modal.classList.remove('hidden');
+}
+
+function closeShareModal() {
+  const modal = document.getElementById('sharePlatformModal');
+  if (modal) modal.classList.add('hidden');
+  activeShareCard = null;
+  if (typeof releaseShareLocks === 'function') {
+    releaseShareLocks();
+  }
+}
+
+async function handlePlatformShare(platform, card) {
+  const item = card?._item || {};
+  const shareUrl = window.location.href;
+  const title = item.title || item.badge || 'سَلَامْ — ريلز وحِكم وبوستات';
+  const bodyText = `${title}\n${item.text || item.translation || ''}`.trim();
+  const fullShareText = `${bodyText}\n${shareUrl}`.trim();
+  const hint = document.getElementById('shareModalHint');
+
+  try {
+    const mp4File = typeof getPreparedShareFile === 'function'
+      ? await getPreparedShareFile(card).catch(() => null)
+      : null;
+
+    if (platform === 'native') {
+      if (mp4File && navigator.canShare && navigator.canShare({ files: [mp4File] })) {
+        await navigator.share({ title, text: bodyText, files: [mp4File] });
+        closeShareModal();
+        return;
+      }
+      if (navigator.share) {
+        await navigator.share({ title, text: bodyText, url: shareUrl });
+        closeShareModal();
+        return;
+      }
+      if (hint) hint.textContent = 'المتصفح لا يدعم المشاركة المباشرة هنا؛ جرّب واتساب أو نسخ الرابط.';
+      return;
+    }
+
+    if (platform === 'whatsapp') {
+      window.open(`https://wa.me/?text=${encodeURIComponent(fullShareText)}`, '_blank', 'noopener,noreferrer');
+      closeShareModal();
+      return;
+    }
+
+    if (platform === 'facebook') {
+      window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`, '_blank', 'noopener,noreferrer');
+      closeShareModal();
+      return;
+    }
+
+    if (platform === 'tiktok') {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(fullShareText).catch(() => {});
+      }
+      window.open('https://www.tiktok.com/upload', '_blank', 'noopener,noreferrer');
+      if (hint) hint.textContent = 'تم نسخ النص والرابط، وفتحنا تيك توك (لو هتشارك فيديو كامل من الموبايل استخدم «مشاركة الهاتف / ملف»).';
+      return;
+    }
+
+  if (platform === 'copy') {
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(fullShareText);
+          if (hint) hint.textContent = 'تم نسخ النص والرابط بنجاح.';
+        } catch {
+          if (hint) hint.textContent = 'تعذر النسخ تلقائياً؛ انسخ الرابط من شريط العنوان.';
+        }
+      }
+    }
+    }
+  } finally {
+    if (typeof releaseShareLocks === 'function') {
+      releaseShareLocks();
+    }
+  }
+}
