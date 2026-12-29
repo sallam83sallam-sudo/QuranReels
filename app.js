@@ -771,6 +771,15 @@ function buildReciterSelectHtml(currentId) {
     ${RECITERS.map(r => `<option value="${r.id}"${currentId === r.id ? ' selected' : ''}>🎙️ ${r.name}</option>`).join('')}
   </select>`;
 }
+if (typeof window.releaseShareLocks !== 'function') {
+  window.releaseShareLocks = function releaseShareLocks() {
+    window.__shareLock = false;
+    window.__isSharing = false;
+  };
+}
+function releaseShareLocks() {
+  return window.releaseShareLocks();
+}
 
 function createReelCard(item, theme, videoData) {
   const card = document.createElement('article');
