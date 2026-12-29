@@ -921,10 +921,22 @@ function initControls() {
       else if (navigator.share) await navigator.share({ title: 'استوديو سَلَامْ', text: shareText });
     } catch (_) {}
   });
-  btnFallbackSave?.addEventListener('click', () => {
-    if (pendingShareData?.url) triggerFileDownload(pendingShareData.url, pendingShareData.filename);
-    else showToast('⚠️ لا يوجد ملف جاهز بعد');
-  });
+btnFallbackSave?.addEventListener('click', async () => {
+  const hint = document.querySelector('#shareModalHint');
+  if (pendingShareData?.url) {
+    if (typeof triggerFileDownload === 'function') {
+      triggerFileDownload(pendingShareData.url, pendingShareData.filename || 'quran-reel.mp4');
+      if (typeof showToast === 'function') showToast('تم بدء تنزيل الفيديو بالصوت');
+      return;
+    }
+  }
+  const card = activeShareCard || pendingShareData?.card || null;
+  if (typeof handleDownloadVideo === 'function') {
+    await handleDownloadVideo(card, hint);
+  } else if (typeof showToast === 'function') {
+    showToast('⚠️ لا يوجد ملف جاهز بعد');
+  }
+});
   btnCloseHooks?.addEventListener('click', () => hooksModal?.classList.add('hidden'));
   btnCopyFullCaption?.addEventListener('click', async () => {
     if (!hooksModalCard?._item) return;
@@ -1106,13 +1118,19 @@ function ensureShareModal() {
       return;
     }
 
-    const btn = e.target.closest('[data-platform]');
-    if (!btn || !activeShareCard) return;
+ const downloadBtn = e.target.closest('#downloadShareVideoBtn, [data-share-action="download"]');
+      if (downloadBtn) {
+        const hint = modal.querySelector('#shareModalHint');
+        await handleDownloadVideo(activeShareCard, hint);
+        return;
+      }
 
-    const platform = btn.dataset.platform;
-    await handlePlatformShare(platform, activeShareCard);
-  });
+      const btn = e.target.closest('[data-platform]');
+      if (!btn || !activeShareCard) return;
 
+      const platform = btn.dataset.platform;
+      await handlePlatformShare(platform, activeShareCard);
+});
   return modal;
 }
 
