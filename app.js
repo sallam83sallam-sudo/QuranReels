@@ -1147,23 +1147,41 @@ try {
       ? await getPreparedShareFile(card).catch(() => null)
       : null;
 
-    if (platform === 'native') {
+if (platform === 'native') {
+      if (hint) hint.textContent = 'جاري تجهيز ملف MP4...';
+
+      let mp4File = null;
       try {
-        if (mp4File && navigator.canShare && navigator.canShare({ files: [mp4File] })) {
-          await navigator.share({ title, text: bodyText, files: [mp4File] });
-          closeShareModal();
-          return;
-        }
-      } catch (err) {
-        if (err?.name === 'AbortError') return;
+        mp4File = typeof getPreparedShareFile === 'function'
+          ? await getPreparedShareFile(card)
+          : null;
+      } catch (e) {
+        if (hint) hint.textContent = 'تعذر تجهيز ملف MP4: ' + (e?.message || 'خطأ');
+        return;
       }
 
-      if (hint) {
-        hint.textContent = 'ملف MP4 غير جاهز للمشاركة المباشرة على المتصفح ده؛ استخدم حفظ/تنزيل أو نسخ النص والرابط.';
-      }
+      if (!mp4File) {
+if (hint) hint.textContent = '\u0645\u0644\u0641 MP4 \u063A\u064A\u0631 \u0645\u062A\u0627\u062D \u062D\u0627\u0644\u064A\u0627\u064B\u061B \u062C\u0631\u0651\u0628 \u062A\u0646\u0632\u064A\u0644 \u0627\u0644\u0641\u064A\u062F\u064A\u0648 \u0623\u0648\u0644\u0627\u064B.';
       return;
     }
 
+    try {
+      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [mp4File] }))) {
+        await navigator.share({ title, text: bodyText, files: [mp4File] });
+        closeShareModal();
+        return;
+      }
+      if (hint) {
+        hint.textContent = '\u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0644\u0627 \u064A\u062F\u0639\u0645 \u0645\u0634\u0627\u0631\u0643\u0629 \u0645\u0644\u0641\u0627\u062A MP4 \u0645\u0628\u0627\u0634\u0631\u0629\u061B \u0627\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u062A\u0646\u0632\u064A\u0644.';
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+      if (hint) {
+        hint.textContent = '\u0641\u0634\u0644\u062A \u0627\u0644\u0645\u0634\u0627\u0631\u0643\u0629: ' + (err?.message || err?.name || '\u062E\u0637\u0623');
+      }
+    }
+    return;
+    }
     if (platform === 'whatsapp') {
       window.open(`https://wa.me/?text=${encodeURIComponent(fullShareText)}`, '_blank', 'noopener,noreferrer');
       closeShareModal();
