@@ -146,11 +146,22 @@ let isLoadingMore = false;
 let isRecording = false;
 let pendingShareData = null;
 let shareTargetCard = null;
+let activeShareCard = null;
 let hooksModalCard = null;
 let reelObserver = null;
 
 let dafCtx = null;
 let dafPlayer = null;
+
+function releaseShareLocks() {
+  isRecording = false;
+  window.__shareLock = false;
+  window.__isSharing = false;
+  document
+    .querySelectorAll('.reel-actions button.is-busy, .studio-btn.is-busy')
+    .forEach((btn) => btn.classList.remove('is-busy'));
+}
+window.releaseShareLocks = releaseShareLocks;
 
 function getWisdomPool() {
   return Array.isArray(window.WISDOM_LIBRARY) && window.WISDOM_LIBRARY.length
@@ -637,6 +648,18 @@ async function attachMergedAudioTrack(audioCtx, dest, item) {
   throw new Error('تعذر تحميل التلاوة');
 }
 
+function pickBestVideoMimeType() {
+  if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return '';
+  const candidates = [
+    'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+    'video/mp4',
+    'video/webm;codecs=vp9,opus',
+    'video/webm;codecs=vp8,opus',
+    'video/webm'
+  ];
+  return candidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
+}
+
 async function buildMergedReelVideoBlob(card, durationSec = SHARE_DURATION_SEC) {
   const item = card?._item;
   const videoUrl = card?.dataset?.previewUrl || '';
@@ -658,7 +681,7 @@ async function buildMergedReelVideoBlob(card, durationSec = SHARE_DURATION_SEC) 
 
   if (audioTrackInfo.duration) durationSec = Math.min(Math.max(durationSec, audioTrackInfo.duration), 75);
 
-  const mimeType = ['video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+  const mimeType = pickBestVideoMimeType();
   const stream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...(audioTrackInfo.attached ? dest.stream.getAudioTracks() : [])]);
   const rec = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
   const chunks = [];
@@ -713,9 +736,10 @@ async function prepareReelShare(card, mode = 'share') {
     const merged = await buildMergedReelVideoBlob(card, selectedDurationSec);
     if (merged?.blob && merged.blob.size > 5000) {
       audioAttached = merged.audioAttached;
-      const ext = (merged.blob.type || '').includes('mp4') ? 'mp4' : 'webm';
+      const blobType = merged.blob.type || 'video/webm';
+      const ext = blobType.includes('mp4') ? 'mp4' : 'webm';
       filename = `SalamReel_${selectedDurationSec}s_${Date.now()}.${ext}`;
-      file = new File([merged.blob], filename, { type: merged.blob.type || 'video/webm' });
+      file = new File([merged.blob], filename, { type: blobType });
       blobUrl = URL.createObjectURL(merged.blob);
     }
   } catch (_) {}
@@ -731,10 +755,180 @@ async function prepareReelShare(card, mode = 'share') {
 
   if (pendingShareData?.url) URL.revokeObjectURL(pendingShareData.url);
   pendingShareData = { file, shareText, url: blobUrl, filename, audioAttached };
-  isRecording = false;
+  releaseShareLocks();
 
   if (mode === 'download' && blobUrl) { triggerFileDownload(blobUrl, filename); return; }
-  shareModal?.classList.remove('hidden');
+  if (mode === 'share') openShareModal(card);
+}
+
+async function getPreparedShareFile(card) {
+  if (!card) return null;
+  if (pendingShareData?.file && shareTargetCard === card) return pendingShareData.file;
+  await prepareReelShare(card, 'prepare');
+  return pendingShareData?.file || null;
+}
+
+async function handleDownloadVideo(card, hintEl) {
+  if (!card) {
+    if (hintEl) hintEl.textContent = 'لا يوجد كارت محدد للتحميل.';
+    return;
+  }
+  if (hintEl) hintEl.textContent = '⏳ جاري تجهيز الفيديو للتحميل...';
+  try {
+    if (!pendingShareData?.url || shareTargetCard !== card) {
+      await prepareReelShare(card, 'download');
+    } else {
+      triggerFileDownload(pendingShareData.url, pendingShareData.filename || 'SalamReel.webm');
+    }
+    if (pendingShareData?.url) {
+      if (hintEl) hintEl.textContent = '✅ تم بدء التحميل (راجع التنزيلات / المعرض).';
+    } else if (hintEl) {
+      hintEl.textContent = '⚠️ تعذر تجهيز الملف؛ تم نسخ النص كبديل.';
+    }
+  } catch (err) {
+    if (hintEl) hintEl.textContent = 'فشل التحميل: ' + (err?.message || 'خطأ غير متوقع');
+  } finally {
+    releaseShareLocks();
+  }
+}
+
+function ensureShareModal() {
+  let modal = document.getElementById('sharePlatformModal');
+  if (modal) return modal;
+
+  modal = document.createElement('div');
+  modal.id = 'sharePlatformModal';
+  modal.className = 'share-modal hidden';
+  modal.innerHTML = `
+    <div class="share-modal-backdrop" data-close-share></div>
+    <div class="share-modal-box" role="dialog" aria-label="اختيار منصة المشاركة">
+      <div class="share-modal-header">
+        <span>مشاركة الريلز</span>
+        <button type="button" class="share-close-btn" data-close-share aria-label="إغلاق">✕</button>
+      </div>
+      <div class="share-modal-actions">
+        <button type="button" class="share-opt-btn" data-platform="native">مشاركة الهاتف / ملف (واتساب، تيك توك، فيسبوك)</button>
+        <button type="button" class="share-opt-btn" data-platform="whatsapp">واتساب (نص + رابط)</button>
+        <button type="button" class="share-opt-btn" data-platform="facebook">فيسبوك (رابط + نسخ)</button>
+        <button type="button" class="share-opt-btn" data-platform="tiktok">تيك توك (نسخ + فتح)</button>
+        <button type="button" class="share-opt-btn" data-platform="copy">نسخ النص والرابط</button>
+        <button type="button" class="share-opt-btn" id="downloadShareVideoBtn" data-share-action="download">تنزيل الفيديو</button>
+      </div>
+      <p class="share-modal-hint" id="shareModalHint"></p>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  modal.addEventListener('click', async (e) => {
+    if (e.target.matches('[data-close-share]')) {
+      closeShareModal();
+      return;
+    }
+    const downloadBtn = e.target.closest('#downloadShareVideoBtn, [data-share-action="download"]');
+    if (downloadBtn) {
+      const hint = modal.querySelector('#shareModalHint');
+      await handleDownloadVideo(activeShareCard, hint);
+      return;
+    }
+    const btn = e.target.closest('[data-platform]');
+    if (!btn || !activeShareCard) return;
+    await handlePlatformShare(btn.dataset.platform, activeShareCard);
+  });
+
+  return modal;
+}
+
+function openShareModal(card) {
+  activeShareCard = card;
+  const modal = ensureShareModal();
+  const hint = modal.querySelector('#shareModalHint');
+  if (hint) {
+    hint.textContent = 'على الموبايل: «مشاركة الهاتف / ملف» هي الأنسب لإرسال الفيديو مباشرة إلى واتساب أو تيك توك أو فيسبوك.';
+  }
+  modal.classList.remove('hidden');
+}
+window.openShareModal = openShareModal;
+
+function closeShareModal() {
+  const modal = document.getElementById('sharePlatformModal');
+  if (modal) modal.classList.add('hidden');
+  activeShareCard = null;
+  releaseShareLocks();
+}
+
+async function copyTextSafe(text) {
+  if (navigator.clipboard?.writeText) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (_) {}
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  const copied = document.execCommand('copy');
+  document.body.removeChild(ta);
+  return copied;
+}
+
+async function handlePlatformShare(platform, card) {
+  const item = card?._item || {};
+  const shareUrl = window.location.href;
+  const title = item.title || item.badge || 'سَلَامْ — ريلز وحِكم وبوستات';
+  const bodyText = buildFullCaption(item);
+  const fullShareText = `${bodyText}\n${shareUrl}`.trim();
+  const hint = document.getElementById('shareModalHint');
+
+  try {
+    if (platform === 'native') {
+      if (hint) hint.textContent = '⏳ جاري تجهيز الملف للمشاركة...';
+      const shareFile = await getPreparedShareFile(card).catch(() => null);
+      if (shareFile && navigator.share && (!navigator.canShare || navigator.canShare({ files: [shareFile] }))) {
+        await navigator.share({ title, text: bodyText, files: [shareFile] });
+        closeShareModal();
+        return;
+      }
+      if (navigator.share) {
+        await navigator.share({ title, text: fullShareText });
+        closeShareModal();
+        return;
+      }
+      if (hint) hint.textContent = 'المتصفح لا يدعم مشاركة الملفات مباشرة؛ جرّب «تنزيل الفيديو».';
+      return;
+    }
+
+    if (platform === 'whatsapp') {
+      window.open(`https://wa.me/?text=${encodeURIComponent(fullShareText)}`, '_blank', 'noopener,noreferrer');
+      closeShareModal();
+      return;
+    }
+
+    if (platform === 'facebook') {
+      await copyTextSafe(fullShareText);
+      window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`, '_blank', 'noopener,noreferrer');
+      if (hint) hint.textContent = 'تم نسخ النص؛ لرفع الفيديو مباشرة استخدم «مشاركة الهاتف / ملف» أو «تنزيل الفيديو».';
+      return;
+    }
+
+    if (platform === 'tiktok') {
+      await copyTextSafe(fullShareText);
+      window.open('https://www.tiktok.com/upload', '_blank', 'noopener,noreferrer');
+      if (hint) hint.textContent = 'تم نسخ النص؛ لرفع الفيديو من الموبايل استخدم «مشاركة الهاتف / ملف» أو «تنزيل الفيديو».';
+      return;
+    }
+
+    if (platform === 'copy') {
+      const copied = await copyTextSafe(fullShareText);
+      if (hint) hint.textContent = copied ? 'تم نسخ النص والرابط بنجاح.' : 'تعذر النسخ تلقائياً.';
+    }
+  } catch (err) {
+    if (err?.name === 'AbortError') return;
+    if (hint) hint.textContent = 'فشلت المشاركة: ' + (err?.message || err?.name || 'خطأ');
+  } finally {
+    releaseShareLocks();
+  }
 }
 
 function openHooksModal(card) {
@@ -771,13 +965,6 @@ function buildReciterSelectHtml(currentId) {
     ${RECITERS.map(r => `<option value="${r.id}"${currentId === r.id ? ' selected' : ''}>🎙️ ${r.name}</option>`).join('')}
   </select>`;
 }
-if (typeof window.releaseShareLocks !== 'function') {
-  window.releaseShareLocks = function () {
-    window.__shareLock = false;
-    window.__isSharing = false;
-  };
-}
-const releaseShareLocks = window.releaseShareLocks;
 
 function createReelCard(item, theme, videoData) {
   const card = document.createElement('article');
@@ -815,19 +1002,17 @@ function createReelCard(item, theme, videoData) {
     else { activeCard = card; loadAndPlayVideoElement(card); playReelAudio(item, card); }
   });
   card.querySelector('.btn-hooks')?.addEventListener('click', () => openHooksModal(card));
-
-card.querySelector('.btn-share')?.addEventListener('click', () => {
-  releaseShareLocks();
-openShareModal(card);
-});
-card.querySelector('.btn-download')?.addEventListener('click', () => {
-  releaseShareLocks();
-  prepareReelShare(card, 'download');
-});
+  card.querySelector('.btn-share')?.addEventListener('click', () => {
+    releaseShareLocks();
+    openShareModal(card);
+  });
+  card.querySelector('.btn-download')?.addEventListener('click', () => {
+    releaseShareLocks();
+    prepareReelShare(card, 'download');
+  });
 
   return card;
 }
-
 
 function setupIntersectionObserver() {
   if (reelObserver) reelObserver.disconnect();
@@ -921,26 +1106,15 @@ function initControls() {
       else if (navigator.share) await navigator.share({ title: 'استوديو سَلَامْ', text: shareText });
     } catch (_) {}
   });
-btnFallbackSave?.addEventListener('click', async () => {
-  const hint = document.querySelector('#shareModalHint');
-  if (pendingShareData?.url) {
-    if (typeof triggerFileDownload === 'function') {
-      triggerFileDownload(pendingShareData.url, pendingShareData.filename || 'quran-reel.mp4');
-      if (typeof showToast === 'function') showToast('تم بدء تنزيل الفيديو بالصوت');
-      return;
-    }
-  }
-  const card = activeShareCard || pendingShareData?.card || null;
-  if (typeof handleDownloadVideo === 'function') {
-    await handleDownloadVideo(card, hint);
-  } else if (typeof showToast === 'function') {
-    showToast('⚠️ لا يوجد ملف جاهز بعد');
-  }
-});
+
+  btnFallbackSave?.addEventListener('click', () => {
+    if (pendingShareData?.url) triggerFileDownload(pendingShareData.url, pendingShareData.filename || 'SalamReel.webm');
+  });
+
   btnCloseHooks?.addEventListener('click', () => hooksModal?.classList.add('hidden'));
   btnCopyFullCaption?.addEventListener('click', async () => {
     if (!hooksModalCard?._item) return;
-    try { await navigator.clipboard?.writeText(buildFullCaption(hooksModalCard._item)); } catch (_) {}
+    await copyTextSafe(buildFullCaption(hooksModalCard._item));
     showToast('✅ تم نسخ الكابشن كامل');
   });
 }
@@ -951,310 +1125,3 @@ window.addEventListener('DOMContentLoaded', () => {
   updateDurationUI();
   renderFeed('quran');
 });
-/* === Salam Complete Patch: Plans, Infinite Posts, Audio & Share Guard === */
-(() => {
-  const FALLBACK_PLANS = [
-    {
-      tag: 'تدبر وخطط #1',
-      text: 'اليوم 1: سورة ق بتدبر • اليوم 2: قصة يوسف • اليوم 3: عباد الرحمن • الأيام 4–10: ورد ثابت.',
-      source: 'سَلَامْ',
-      colors: ['#071526', '#163a5f']
-    },
-    {
-      tag: 'تدبر وخطط #2',
-      text: 'اقرأ بتأنٍ لا هذّاً، ودوّن أثر آية واحدة يومياً قبل النوم.',
-      source: 'سَلَامْ',
-      colors: ['#0b2e26', '#195446']
-    }
-  ];
-
-  function releaseShareLocks() {
-    try { isRecording = false; } catch (_) {}
-    document
-      .querySelectorAll('.reel-actions button.is-busy, .studio-btn.is-busy')
-      .forEach((btn) => btn.classList.remove('is-busy'));
-  }
-
-  function getPlansPool() {
-    if (Array.isArray(window.SALAM_PLANS_LIBRARY) && window.SALAM_PLANS_LIBRARY.length) {
-      return window.SALAM_PLANS_LIBRARY;
-    }
-    return FALLBACK_PLANS;
-  }
-
-  window.salamSafeShare = async function salamSafeShare(payload = {}) {
-    releaseShareLocks();
-    const title = payload.title || 'سَلَامْ — تدبر وخطط';
-    const text = (payload.text || '').trim();
-    if (text) {
-      try { await navigator.clipboard?.writeText(text); } catch (_) {}
-    }
-
-    try {
-      if (payload.file && navigator.canShare && navigator.canShare({ files: [payload.file] })) {
-        await navigator.share({ files: [payload.file], title, text });
-        showToast('✅ تمت المشاركة');
-        return true;
-      }
-    } catch (_) {}
-
-    try {
-      if (navigator.share) {
-        await navigator.share({ title, text });
-        showToast('✅ تمت المشاركة');
-        return true;
-      }
-    } catch (_) {}
-
-    if (typeof payload.fallbackDownload === 'function') {
-      try { payload.fallbackDownload(); } catch (_) {}
-    }
-    showToast('📋 تم نسخ النص للمشاركة');
-    return false;
-  };
-
-  // تحسين الانتقال السريع عند تعذر تحميل آية لتقليل السكتة
-  if (typeof window.addEventListener === 'function') {
-    window.addEventListener('DOMContentLoaded', () => {
-      releaseShareLocks();
-
-      const plansBtn = document.querySelector('#category-tabs [data-tab="plans"], [data-tab="plans"]');
-      if (plansBtn && !plansBtn.dataset.salamBound) {
-        plansBtn.dataset.salamBound = '1';
-        plansBtn.addEventListener('click', () => {
-          releaseShareLocks();
-          const pool = getPlansPool();
-          const picked = pool[Math.floor(Math.random() * pool.length)];
-          const studio = document.getElementById('posts-studio');
-          if (studio) studio.classList.add('hidden');
-
-          document.dispatchEvent(new CustomEvent('salam:plans-selected', {
-            detail: { plans: pool, item: picked }
-          }));
-
-          if (reelsContainer && !reelsContainer.querySelector('[data-salam-plan-card]')) {
-            const card = document.createElement('article');
-            card.className = 'reel-card';
-            card.dataset.salamPlanCard = '1';
-            card._theme = { label: 'تدبر وخطط', colors: picked.colors || ['#071526', '#163a5f'] };
-            card._item = {
-              type: 'wisdom',
-              badge: `✦ ${picked.tag || 'تدبر وخطط'} ✦`,
-              openingHook: 'خطة عملية للثبات مع القرآن 🌿',
-              closingHook: 'احفظها وابدأ اليوم 🔖',
-              text: picked.text,
-              surahName: picked.source || 'سَلَامْ',
-              reciterName: 'دف إسلامي هادئ',
-              audioCandidates: []
-            };
-            card.innerHTML = `
-              <div class="bg-scrim"></div>
-              <div class="reel-top-meta"><span class="reel-badge">${card._item.badge}</span></div>
-              <div class="reel-content">
-                <div class="reel-text">${card._item.text}</div>
-                <div class="reel-meta">${card._item.surahName}</div>
-              </div>
-            `;
-            reelsContainer.prepend(card);
-            activeCard = card;
-            playReelAudio(card._item, card);
-          }
-        });
-      }
-
-      if (btnNativeShare && !btnNativeShare.dataset.salamSafeBound) {
-        btnNativeShare.dataset.salamSafeBound = '1';
-        btnNativeShare.addEventListener('click', () => {
-          if (!pendingShareData) return;
-          window.salamSafeShare({
-            file: pendingShareData.file,
-            text: pendingShareData.shareText,
-            fallbackDownload: () => {
-              if (pendingShareData?.url) {
-                triggerFileDownload(pendingShareData.url, pendingShareData.filename || 'SalamReel.webm');
-              }
-            }
-          });
-        });
-      }
-    });
-
-    window.addEventListener('error', releaseShareLocks);
-    window.addEventListener('unhandledrejection', releaseShareLocks);
-  }
-})();
-let activeShareCard = null;
-
-function ensureShareModal() {
-  let modal = document.getElementById('sharePlatformModal');
-  if (modal) return modal;
-
-  modal = document.createElement('div');
-  modal.id = 'sharePlatformModal';
-  modal.className = 'share-modal hidden';
-  modal.innerHTML = `
-    <div class="share-modal-backdrop" data-close-share></div>
-    <div class="share-modal-box" role="dialog" aria-label="اختيار منصة المشاركة">
-      <div class="share-modal-header">
-        <span>مشاركة الريلز</span>
-        <button type="button" class="share-close-btn" data-close-share aria-label="إغلاق">✕</button>
-      </div>
-      <div class="share-modal-actions">
-        <button type="button" class="share-opt-btn" data-platform="whatsapp">واتساب</button>
-        <button type="button" class="share-opt-btn" data-platform="facebook">فيسبوك</button>
-        <button type="button" class="share-opt-btn" data-platform="tiktok">تيك توك (نسخ + فتح)</button>
-        <button type="button" class="share-opt-btn" data-platform="native">مشاركة الهاتف / ملف</button>
-        <button type="button" class="share-opt-btn" data-platform="copy">نسخ النص والرابط</button>
-      </div>
-      <p class="share-modal-hint" id="shareModalHint"></p>
-    </div>
-  `;
-
-  document.body.appendChild(modal);
-
-  modal.addEventListener('click', async (e) => {
-    if (e.target.matches('[data-close-share]')) {
-      closeShareModal();
-      return;
-    }
-
- const downloadBtn = e.target.closest('#downloadShareVideoBtn, [data-share-action="download"]');
-      if (downloadBtn) {
-        const hint = modal.querySelector('#shareModalHint');
-        await handleDownloadVideo(activeShareCard, hint);
-        return;
-      }
-
-      const btn = e.target.closest('[data-platform]');
-      if (!btn || !activeShareCard) return;
-
-      const platform = btn.dataset.platform;
-      await handlePlatformShare(platform, activeShareCard);
-});
-  return modal;
-}
-
-function openShareModal(card) {
-  activeShareCard = card;
-  const modal = ensureShareModal();
-  const hint = modal.querySelector('#shareModalHint');
-  if (hint) {
-    hint.textContent = 'على الموبايل: «مشاركة الهاتف / ملف» هي الأنسب لو الملف جاهز. على تيك توك: بننسخ النص والرابط ونفتح الرفع.';
-  }
-  modal.classList.remove('hidden');
-}
-
-function closeShareModal() {
-  const modal = document.getElementById('sharePlatformModal');
-  if (modal) modal.classList.add('hidden');
-  activeShareCard = null;
-  if (typeof releaseShareLocks === 'function') {
-    releaseShareLocks();
-  }
-}
-
-async function handlePlatformShare(platform, card) {
-  const item = card?._item || {};
-  const shareUrl = window.location.href;
-  const title = item.title || item.badge || 'سَلَامْ — ريلز وحِكم وبوستات';
-  const bodyText = `${title}\n${item.text || item.translation || ''}`.trim();
-  const fullShareText = `${bodyText}\n${shareUrl}`.trim();
-  const hint = document.getElementById('shareModalHint');
-try {
-    const mp4File = typeof getPreparedShareFile === 'function'
-      ? await getPreparedShareFile(card).catch(() => null)
-      : null;
-
-if (platform === 'native') {
-      if (hint) hint.textContent = 'جاري تجهيز ملف MP4...';
-
-      let mp4File = null;
-      try {
-        mp4File = typeof getPreparedShareFile === 'function'
-          ? await getPreparedShareFile(card)
-          : null;
-      } catch (e) {
-        if (hint) hint.textContent = 'تعذر تجهيز ملف MP4: ' + (e?.message || 'خطأ');
-        return;
-      }
-
-      if (!mp4File) {
-if (hint) hint.textContent = '\u0645\u0644\u0641 MP4 \u063A\u064A\u0631 \u0645\u062A\u0627\u062D \u062D\u0627\u0644\u064A\u0627\u064B\u061B \u062C\u0631\u0651\u0628 \u062A\u0646\u0632\u064A\u0644 \u0627\u0644\u0641\u064A\u062F\u064A\u0648 \u0623\u0648\u0644\u0627\u064B.';
-      return;
-    }
-
-    try {
-      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [mp4File] }))) {
-        await navigator.share({ title, text: bodyText, files: [mp4File] });
-        closeShareModal();
-        return;
-      }
-      if (hint) {
-        hint.textContent = '\u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0644\u0627 \u064A\u062F\u0639\u0645 \u0645\u0634\u0627\u0631\u0643\u0629 \u0645\u0644\u0641\u0627\u062A MP4 \u0645\u0628\u0627\u0634\u0631\u0629\u061B \u0627\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u062A\u0646\u0632\u064A\u0644.';
-      }
-    } catch (err) {
-      if (err?.name === 'AbortError') return;
-      if (hint) {
-        hint.textContent = '\u0641\u0634\u0644\u062A \u0627\u0644\u0645\u0634\u0627\u0631\u0643\u0629: ' + (err?.message || err?.name || '\u062E\u0637\u0623');
-      }
-    }
-    return;
-    }
-    if (platform === 'whatsapp') {
-      window.open(`https://wa.me/?text=${encodeURIComponent(fullShareText)}`, '_blank', 'noopener,noreferrer');
-      closeShareModal();
-      return;
-    }
-
-    if (platform === 'facebook') {
-      window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`, '_blank', 'noopener,noreferrer');
-      closeShareModal();
-      return;
-    }
-  
-
-if (platform === 'tiktok') {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(fullShareText).catch(() => {});
-      }
-      window.open('https://www.tiktok.com/upload', '_blank', 'noopener,noreferrer');
-      if (hint) {
-        hint.textContent = 'لمشاركة فيديو كامل من الموبايل استخدم «مشاركة الهاتف / ملف».';
-      }
-      return;
-    }
-
-if (platform === 'copy') {
-      if (navigator.clipboard?.writeText) {
-        try {
-          await navigator.clipboard.writeText(fullShareText);
-          if (hint) {
-            hint.textContent = 'تم نسخ النص والرابط بنجاح.';
-          }
-          return;
-        } catch {
-          // fallback below
-        }
-      }
-      const ta = document.createElement('textarea');
-      ta.value = fullShareText;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      const copied = document.execCommand('copy');
-      document.body.removeChild(ta);
-if (hint) {
-        hint.textContent = copied
-          ? '\u062A\u0645 \u0646\u0633\u062E \u0627\u0644\u0646\u0635 \u0648\u0627\u0644\u0631\u0627\u0628\u0637 \u0628\u0646\u062C\u0627\u062D.'
-          : '\u062A\u0639\u0630\u0631 \u0627\u0644\u0646\u0633\u062E \u062A\u0644\u0642\u0627\u0626\u064A\u0627\u064B\u061B \u0627\u0646\u0633\u062E \u0627\u0644\u0631\u0627\u0628\u0637 \u0645\u0646 \u0634\u0631\u064A\u0637 \u0627\u0644\u0639\u0646\u0648\u0627\u0646.';
-      }
-      return;
-    }
-  } finally {
-    if (typeof releaseShareLocks === 'function') {
-      releaseShareLocks();
-    }
-  }
-}
