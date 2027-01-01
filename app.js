@@ -731,7 +731,7 @@ async function prepareReelShare(card, mode = 'share') {
     ? buildFullCaption(item)
     : [item.title || item.source || '', item.text || item.verse || '', '#سَلَامْ'].filter(Boolean).join('\n\n');
 
-  try { await navigator.clipboard?.writeText(shareText); } catch (_) {}
+  
 
   // لو في ملف جاهز متخزن على الكارت أو في pendingShareData نستخدمه فوراً
   let file = card?._fastShareFile || pendingShareData?.file || null;
