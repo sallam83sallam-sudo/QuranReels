@@ -808,6 +808,44 @@ async function getPreparedShareFile(card) {
   const data = await prepareReelShare(targetCard, 'prepare');
   return data?.file || null;
 }
+async function handleDownloadVideo(card, hint) {
+  const pending = window.pendingShareData || {};
+  let file = pending.file;
+  let url = pending.url || card?._item?.videoUrl || card?._item?.url || '';
+  const filename = pending.filename || 'quran-reel.png';
+
+  if (!(file instanceof Blob) && typeof prepareReelShare === 'function' && card) {
+    const prepared = await prepareReelShare(card, 'download');
+    file = prepared?.file || window.pendingShareData?.file;
+    url = prepared?.url || window.pendingShareData?.url || url;
+  }
+
+  const triggerDownload = (href, name) => {
+    const a = document.createElement('a');
+    a.href = href;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+
+  if (file instanceof Blob) {
+    const objectUrl = URL.createObjectURL(file);
+    triggerDownload(objectUrl, filename);
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+    if (hint) hint.textContent = 'تم بدء تنزيل الملف.';
+    return true;
+  }
+
+  if (url) {
+    triggerDownload(url, filename);
+    if (hint) hint.textContent = 'تم بدء التنزيل.';
+    return true;
+  }
+
+  if (hint) hint.textContent = 'تعذر تجهيز الملف للتنزيل.';
+  return false;
+}
 function ensureShareModal() {
   let modal = document.getElementById('sharePlatformModal');
   if (modal) return modal;
@@ -825,7 +863,8 @@ function ensureShareModal() {
       <div class="share-modal-actions">
         <button type="button" class="share-opt-btn" data-platform="native">مشاركة الهاتف / ملف (واتساب، تيك توك، فيسبوك)</button>
         <button type="button" class="share-opt-btn" data-platform="whatsapp">واتساب (نص + رابط)</button>
-        <button type="button" class="share-opt-btn" data-platform="facebook">فيسبوك (رابط + نسخ)</button>
+        <button typ
+        e="button" class="share-opt-btn" data-platform="facebook">فيسبوك (رابط + نسخ)</button>
         <button type="button" class="share-opt-btn" data-platform="tiktok">تيك توك (نسخ + فتح)</button>
         <button type="button" class="share-opt-btn" data-platform="copy">نسخ النص والرابط</button>
         <button type="button" class="share-opt-btn" id="downloadShareVideoBtn" data-share-action="download">تنزيل الفيديو</button>
