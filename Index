@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>استوديو سَلَامْ — ريلز وبوستات</title>
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=49" />
+</head>
+<body>
+  <header class="top-bar">
+    <div class="brand">
+      <span class="brand-title">سَلَامْ</span>
+      <span class="brand-sub">ريلز وحِكم وبوستات</span>
+    </div>
+
+    <nav id="category-tabs" class="tabs" aria-label="أقسام التطبيق">
+      <button type="button" class="tab-btn active" data-tab="quran">قرآن</button>
+      <button type="button" class="tab-btn" data-tab="wisdom">حِكم</button>
+      <button type="button" class="tab-btn" data-tab="posts">بوستات</button>
+      <button type="button" class="tab-btn" data-tab="plans">خطط</button>
+    </nav>
+
+    <div id="duration-bar" class="duration-bar" aria-label="مدة الفيديو">
+      <button type="button" class="dur-btn active" data-sec="15">15ث</button>
+      <button type="button" class="dur-btn" data-sec="30">30ث</button>
+      <button type="button" class="dur-btn" data-sec="60">60ث</button>
+    </div>
+  </header>
+
+  <main id="reels-container" class="reels-container" aria-live="polite"></main>
+
+  <section id="posts-studio" class="posts-studio hidden" aria-label="استوديو البوستات">
+    <div class="posts-toolbar">
+      <button type="button" id="btn-prev-post" class="studio-btn">◀ السابق</button>
+      <span id="post-counter" class="post-counter">1 / 1</span>
+      <button type="button" id="btn-next-post" class="studio-btn">التالي ▶</button>
+      <button type="button" id="btn-new-post" class="studio-btn accent">✦ بوست جديد</button>
+    </div>
+
+    <div class="post-preview-wrap">
+      <canvas id="post-canvas" width="1080" height="1350"></canvas>
+    </div>
+
+    <div class="posts-controls">
+      <textarea id="post-text-input" rows="3" placeholder="اكتب نص البوست أو الحكمة هنا..."></textarea>
+      <input id="post-source-input" type="text" placeholder="المصدر أو التوقيع (مثال: سَلَامْ)" />
+      <div class="posts-actions">
+        <button type="button" id="btn-copy-post" class="studio-btn">📋 نسخ النص</button>
+        <button type="button" id="btn-download-post" class="studio-btn">⬇ حفظ صورة</button>
+        <button type="button" id="btn-share-post" class="studio-btn accent">↗ مشاركة</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="share-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+    <div class="modal-card">
+      <h3 id="share-modal-title">تجهيز المشاركة</h3>
+      <p class="modal-desc">تم نسخ الكابشن تلقائياً. اختر طريقة المشاركة أو الحفظ الاحتياطي:</p>
+      <div class="modal-actions">
+        <button type="button" id="btn-native-share" class="studio-btn accent">↗ مشاركة مباشرة</button>
+        <button type="button" id="btn-fallback-save" class="studio-btn">⬇ حفظ احتياطي</button>
+        <button type="button" id="btn-close-modal" class="studio-btn ghost">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="hooks-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="hooks-modal-title">
+    <div class="modal-card wide">
+      <h3 id="hooks-modal-title">اختيار هوكات الريل</h3>
+
+      <div class="hooks-section">
+        <h4>هوك البداية</h4>
+        <div id="opening-hooks-list" class="hooks-list"></div>
+      </div>
+
+      <div class="hooks-section">
+        <h4>هوك النهاية</h4>
+        <div id="closing-hooks-list" class="hooks-list"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-copy-full-caption" class="studio-btn accent">📋 نسخ الكابشن كامل</button>
+        <button type="button" id="btn-close-hooks" class="studio-btn ghost">تم</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="plans.js?v=49"></script>
+  <script src="posts.js?v=49"></script>
+  <script src="app.js?v=49"></script>
+</body>
+</html>

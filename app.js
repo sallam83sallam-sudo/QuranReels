@@ -808,6 +808,115 @@ async function getPreparedShareFile(card) {
   const data = await prepareReelShare(targetCard, 'prepare');
   return data?.file || null;
 }
+async function buildMergedReelBlob({ card, audioUrl, maxDurationMs = 15000, onStatus }) {
+  const videoEl = document.querySelector('video');
+  const videoSrc = videoEl?.currentSrc || videoEl?.src || card?._item?.videoUrl || card?._item?.url;
+  if (!videoSrc) {
+    throw new Error('NO_VIDEO_SOURCE');
+  }
+
+  // 1) تجهيز مسار الفيديو عبر Canvas/Stream لضمان ثبات الفريمات
+  const workVideo = document.createElement('video');
+  workVideo.src = videoSrc;
+  workVideo.crossOrigin = 'anonymous';
+  workVideo.muted = true;
+  workVideo.playsInline = true;
+  await workVideo.play().catch(() => {});
+
+  const width = workVideo.videoWidth || 720;
+  const height = workVideo.videoHeight || 1280;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+
+  const videoStream = canvas.captureStream(30);
+  const tracks = [...videoStream.getVideoTracks()];
+
+  // 2) ربط الصوت الحقيقي فقط (تلاوة / موسيقى) بدون اختلاق صمت وهمي
+  let audioCtx = null;
+  let audioEl = null;
+  let cleanupAudio = () => {};
+
+  if (audioUrl) {
+    const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextCtor) throw new Error('NO_AUDIO_CONTEXT');
+
+    audioEl = new Audio(audioUrl);
+    audioEl.crossOrigin = 'anonymous';
+    audioEl.preload = 'auto';
+
+    audioCtx = new AudioContextCtor();
+    const sourceNode = audioCtx.createMediaElementSource(audioEl);
+    const destNode = audioCtx.createMediaStreamDestination();
+    sourceNode.connect(destNode);
+    sourceNode.connect(audioCtx.destination);
+
+    destNode.stream.getAudioTracks().forEach((t) => tracks.push(t));
+    cleanupAudio = () => {
+      audioEl.pause();
+      audioCtx.close().catch(() => {});
+    };
+  } else {
+    throw new Error('NO_AUDIO_TRACK_AVAILABLE');
+  }
+
+  // 3) اختيار أفضل صيغة مدعومة للتسجيل
+  const mimeCandidates = [
+    'video/webm;codecs=vp9,opus',
+    'video/webm;codecs=vp8,opus',
+    'video/webm',
+    'video/mp4'
+  ];
+  const mimeType = mimeCandidates.find((t) => MediaRecorder.isTypeSupported(t)) || '';
+  const combinedStream = new MediaStream(tracks);
+  const recorder = new MediaRecorder(combinedStream, mimeType ? { mimeType } : undefined);
+
+  const chunks = [];
+  recorder.ondataavailable = (e) => {
+    if (e.data && e.data.size > 0) chunks.push(e.data);
+  };
+
+  let rafId = 0;
+  const drawLoop = () => {
+    if (workVideo.readyState >= 2) {
+      ctx.drawImage(workVideo, 0, 0, width, height);
+    }
+    rafId = requestAnimationFrame(drawLoop);
+  };
+
+  const blob = await new Promise((resolve, reject) => {
+    recorder.onerror = () => reject(new Error('RECORDER_ERROR'));
+    recorder.onstop = () => {
+      cancelAnimationFrame(rafId);
+      cleanupAudio();
+      const finalType = mimeType || 'video/webm';
+      resolve(new Blob(chunks, { type: finalType }));
+    };
+
+    recorder.start(250);
+    drawLoop();
+    audioEl.play().catch((err) => {
+      cancelAnimationFrame(rafId);
+      recorder.stop();
+      reject(err);
+    });
+
+    const stopAt = Math.min(
+      maxDurationMs,
+      Number.isFinite(audioEl.duration) && audioEl.duration > 0
+        ? audioEl.duration * 1000
+        : maxDurationMs
+    );
+
+    setTimeout(() => {
+      if (recorder.state !== 'inactive') recorder.stop();
+    }, stopAt);
+  });
+
+if (onStatus) onStatus('MERGED_OK');
+  return blob;
+}
 async function handleDownloadVideo(card, hint) {
   const pending = window.pendingShareData || {};
   let file = pending.file;

@@ -1,0 +1,38 @@
+// مكتبة الخطط والبوستات — تتحمّل قبل posts.js
+(() => {
+  const THEMES = [
+    { colors: ['#071526', '#163a5f'], accent: '#ffd700', tag: 'رسالة سَلَامْ' },
+    { colors: ['#0d1b2a', '#1b4965'], accent: '#fef3c7', tag: 'تدبر وخطط' },
+    { colors: ['#141e30', '#2b5876'], accent: '#fde68a', tag: 'ورد اليوم' },
+    { colors: ['#0b2e26', '#195446'], accent: '#e0f2fe', tag: 'سكينة' }
+  ];
+
+  const PLANS = [
+    ['جدول 10 أيام مع القرآن', 'اليوم 1: سورة ق بتدبر • اليوم 2: قصة يوسف • اليوم 3: عباد الرحمن • الأيام 4–10: ورد ختمة ثابت'],
+    ['أسبوع إحياء القلب', 'اقرأ بتأنٍ لا هذّاً، دوّن آية واحدة يومياً، وراجع التفسير المختصر قبل النوم'],
+    ['خطة شهر الطمأنينة', 'صفحتان بعد الفجر + صفحتان بعد المغرب + 5 دقائق محاسبة نفس']
+  ];
+
+  const SEEDS = [
+    'اطمئن؛ ما كُتب لك سيأتيك ولو كان بين جبلين.',
+    'القرآن لا يُقرأ للهذّ فقط؛ يُقرأ ليُحيي ما ذبل في القلب.',
+    'خطوة صغيرة ثابتة خير من اندفاع ينقطع.',
+    'اسأل نفسك اليوم: أين أنا من صفات عباد الرحمن؟'
+  ];
+
+  const make = (text, tag, i) => ({
+    tag, text, source: 'سَلَامْ',
+    colors: THEMES[i % THEMES.length].colors,
+    accent: THEMES[i % THEMES.length].accent
+  });
+
+  const plans = PLANS.map(([title, steps], i) => make(`${steps} — احفظها وارجع لها.`, title, i));
+  if (!window.SALAM_PLANS_LIBRARY?.length) window.SALAM_PLANS_LIBRARY = plans;
+
+  if (!window.SALAM_POSTS?.length) {
+    window.SALAM_POSTS = [
+      ...SEEDS.map((text, i) => make(text, THEMES[i].tag, i)),
+      ...window.SALAM_PLANS_LIBRARY
+    ];
+  }
+})();
