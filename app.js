@@ -722,111 +722,70 @@ async function buildMergedReelVideoBlob(card, durationSec = SHARE_DURATION_SEC) 
   return { blob, audioAttached: audioTrackInfo.attached, reason: blob.size > 5000 ? 'ok' : 'empty-blob' };
 }
 
-// إعدادات المشاركة السريعة على الموبايل
-const SHARE_FAST_CONFIG = {
-  maxSeconds: 12,
-  targetBitrate: 1_500_000, // أخف من الجودة القصوى لتفادي رفض Web Share
-  width: 1080,
-  height: 1920,
-};
+async function prepareReelShare(card, mode = 'share') {
+  const item = card?._item;
+  if (!item) return null;
 
-function getCardSharePayload(card) {
-  const item = card?._item || {};
-  const spoken = card?.dataset?.currentSpokenWord || '';
-  const title = item.title || item.source || 'مقطع ريلز';
-  const body = item.text || item.verse || item.quote || spoken || '';
-  const caption = [title, body, '#سَلَامْ'].filter(Boolean).join('\n\n').trim();
-  return { item, title, body, caption };
-}
+  shareTargetCard = card;
+  const shareText = typeof buildFullCaption === 'function'
+    ? buildFullCaption(item)
+    : [item.title || item.source || '', item.text || item.verse || '', '#سَلَامْ'].filter(Boolean).join('\n\n');
 
-async function copyCaptionSafely(caption) {
-  if (!caption) return false;
-  try {
-    await navigator.clipboard.writeText(caption);
-    return true;
-  } catch {
-    return false;
-  }
-}
+  try { await navigator.clipboard?.writeText(shareText); } catch (_) {}
 
-async function prepareReelShare(card, options = {}) {
-  const { caption } = getCardSharePayload(card);
-  const copied = await copyCaptionSafely(caption);
+  // لو في ملف جاهز متخزن على الكارت أو في pendingShareData نستخدمه فوراً
+  let file = card?._fastShareFile || pendingShareData?.file || null;
+  let blobUrl = card?._fastShareUrl || pendingShareData?.url || '';
+  const filename = `SalamReel_${Date.now()}.jpg`;
 
-  // لو فيه ملف فيديو جاهز وخفيف متخزن على الكارت نستخدمه أولاً
-  let file = card?._fastShareFile || null;
-
-  // احتياطي سريع: توليد بوستر 1080x1920 لو مفيش ملف جاهز أو المتصفح رفض الفيديو
-  if (!file && typeof renderPosterFallbackCanvas === 'function') {
-    const canvas = await renderPosterFallbackCanvas(card, {
-      width: SHARE_FAST_CONFIG.width,
-      height: SHARE_FAST_CONFIG.height,
-    });
-    if (canvas?.toBlob) {
-      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.88));
-      if (blob) {
-        file = new File([blob], 'SalamReel_share.jpg', { type: 'image/jpeg' });
-      }
-    }
-  }
-
-  const canShareFiles =
-    Boolean(file) &&
-    typeof navigator.share === 'function' &&
-    (!navigator.canShare || navigator.canShare({ files: [file] }));
-
-  if (canShareFiles && !options.forceModal) {
+  // فولباك صورة 1080x1920 من الكانفاس الحالي لو مفيش ملف جاهز
+  if (!file) {
     try {
-      await navigator.share({
-        title: 'مشاركة ريلز',
-        text: caption,
-        files: [file],
-      });
-      return { ok: true, mode: 'native-file', copied };
-    } catch (err) {
-      if (err?.name === 'AbortError') {
-        return { ok: false, cancelled: true, copied };
+      let blob = null;
+      if (typeof renderPosterFallbackCanvas === 'function') {
+        const c = await renderPosterFallbackCanvas(card, { width: 1080, height: 1920 });
+        if (c?.toBlob) blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.88));
+      } else {
+        const canvas = card?.querySelector?.('canvas');
+        if (canvas?.toBlob) {
+          blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.88));
+        }
+      }
+      if (blob) {
+        file = new File([blob], filename, { type: 'image/jpeg' });
+        if (blobUrl) { try { URL.revokeObjectURL(blobUrl); } catch (_) {} }
+        blobUrl = URL.createObjectURL(blob);
+      }
+    } catch (_) {}
+  }
+
+  pendingShareData = {
+    card,
+    item,
+    file,
+    url: blobUrl,
+    filename,
+    text: shareText,
+    ready: Boolean(file),
+  };
+
+  if (mode === 'share' && file && typeof navigator.share === 'function') {
+    const canShare = !navigator.canShare || navigator.canShare({ files: [file] });
+    if (canShare) {
+      try {
+        await navigator.share({ title: 'مشاركة ريلز', text: shareText, files: [file] });
+        return pendingShareData;
+      } catch (err) {
+        if (err?.name === 'AbortError') return pendingShareData;
       }
     }
   }
 
   if (typeof openShareModal === 'function') {
-    openShareModal(card, { file, caption, copied });
+    openShareModal(card, pendingShareData);
   }
-  return { ok: Boolean(file), mode: 'modal', copied };
+  return pendingShareData;
 }
-
-async function getPreparedShareFile(card) {
-  if (!card) return null;
-  if (pendingShareData?.file && shareTargetCard === card) return pendingShareData.file;
-  await prepareReelShare(card, 'prepare');
-  return pendingShareData?.file || null;
-}
-
-async function handleDownloadVideo(card, hintEl) {
-  if (!card) {
-    if (hintEl) hintEl.textContent = 'لا يوجد كارت محدد للتحميل.';
-    return;
-  }
-  if (hintEl) hintEl.textContent = '⏳ جاري تجهيز الفيديو للتحميل...';
-  try {
-    if (!pendingShareData?.url || shareTargetCard !== card) {
-      await prepareReelShare(card, 'download');
-    } else {
-      triggerFileDownload(pendingShareData.url, pendingShareData.filename || 'SalamReel.webm');
-    }
-    if (pendingShareData?.url) {
-      if (hintEl) hintEl.textContent = '✅ تم بدء التحميل (راجع التنزيلات / المعرض).';
-    } else if (hintEl) {
-      hintEl.textContent = '⚠️ تعذر تجهيز الملف؛ تم نسخ النص كبديل.';
-    }
-  } catch (err) {
-    if (hintEl) hintEl.textContent = 'فشل التحميل: ' + (err?.message || 'خطأ غير متوقع');
-  } finally {
-    releaseShareLocks();
-  }
-}
-
 function ensureShareModal() {
   let modal = document.getElementById('sharePlatformModal');
   if (modal) return modal;
