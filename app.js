@@ -722,43 +722,78 @@ async function buildMergedReelVideoBlob(card, durationSec = SHARE_DURATION_SEC) 
   return { blob, audioAttached: audioTrackInfo.attached, reason: blob.size > 5000 ? 'ok' : 'empty-blob' };
 }
 
-async function prepareReelShare(card, mode = 'share') {
-  const item = card?._item;
-  if (!item || isRecording) return;
-  shareTargetCard = card;
-  isRecording = true;
-  const shareText = buildFullCaption(item);
-  try { await navigator.clipboard?.writeText(shareText); } catch (_) {}
-  showToast('⏳ جاري تجهيز الفيديو...', (selectedDurationSec + 5) * 1000);
+// إعدادات المشاركة السريعة على الموبايل
+const SHARE_FAST_CONFIG = {
+  maxSeconds: 12,
+  targetBitrate: 1_500_000, // أخف من الجودة القصوى لتفادي رفض Web Share
+  width: 1080,
+  height: 1920,
+};
 
-  let file = null, blobUrl = '', filename = `SalamReel_${Date.now()}.webm`, audioAttached = false;
+function getCardSharePayload(card) {
+  const item = card?._item || {};
+  const spoken = card?.dataset?.currentSpokenWord || '';
+  const title = item.title || item.source || 'مقطع ريلز';
+  const body = item.text || item.verse || item.quote || spoken || '';
+  const caption = [title, body, '#سَلَامْ'].filter(Boolean).join('\n\n').trim();
+  return { item, title, body, caption };
+}
+
+async function copyCaptionSafely(caption) {
+  if (!caption) return false;
   try {
-    const merged = await buildMergedReelVideoBlob(card, selectedDurationSec);
-    if (merged?.blob && merged.blob.size > 5000) {
-      audioAttached = merged.audioAttached;
-      const blobType = merged.blob.type || 'video/webm';
-      const ext = blobType.includes('mp4') ? 'mp4' : 'webm';
-      filename = `SalamReel_${selectedDurationSec}s_${Date.now()}.${ext}`;
-      file = new File([merged.blob], filename, { type: blobType });
-      blobUrl = URL.createObjectURL(merged.blob);
-    }
-  } catch (_) {}
+    await navigator.clipboard.writeText(caption);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
-  if (!file) {
-    const imgBlob = await renderPosterFallbackCanvas(card);
-    if (imgBlob) {
-      filename = `SalamReel_${Date.now()}.png`;
-      file = new File([imgBlob], filename, { type: 'image/png' });
-      blobUrl = URL.createObjectURL(imgBlob);
+async function prepareReelShare(card, options = {}) {
+  const { caption } = getCardSharePayload(card);
+  const copied = await copyCaptionSafely(caption);
+
+  // لو فيه ملف فيديو جاهز وخفيف متخزن على الكارت نستخدمه أولاً
+  let file = card?._fastShareFile || null;
+
+  // احتياطي سريع: توليد بوستر 1080x1920 لو مفيش ملف جاهز أو المتصفح رفض الفيديو
+  if (!file && typeof renderPosterFallbackCanvas === 'function') {
+    const canvas = await renderPosterFallbackCanvas(card, {
+      width: SHARE_FAST_CONFIG.width,
+      height: SHARE_FAST_CONFIG.height,
+    });
+    if (canvas?.toBlob) {
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.88));
+      if (blob) {
+        file = new File([blob], 'SalamReel_share.jpg', { type: 'image/jpeg' });
+      }
     }
   }
 
-  if (pendingShareData?.url) URL.revokeObjectURL(pendingShareData.url);
-  pendingShareData = { file, shareText, url: blobUrl, filename, audioAttached };
-  releaseShareLocks();
+  const canShareFiles =
+    Boolean(file) &&
+    typeof navigator.share === 'function' &&
+    (!navigator.canShare || navigator.canShare({ files: [file] }));
 
-  if (mode === 'download' && blobUrl) { triggerFileDownload(blobUrl, filename); return; }
-  if (mode === 'share') openShareModal(card);
+  if (canShareFiles && !options.forceModal) {
+    try {
+      await navigator.share({
+        title: 'مشاركة ريلز',
+        text: caption,
+        files: [file],
+      });
+      return { ok: true, mode: 'native-file', copied };
+    } catch (err) {
+      if (err?.name === 'AbortError') {
+        return { ok: false, cancelled: true, copied };
+      }
+    }
+  }
+
+  if (typeof openShareModal === 'function') {
+    openShareModal(card, { file, caption, copied });
+  }
+  return { ok: Boolean(file), mode: 'modal', copied };
 }
 
 async function getPreparedShareFile(card) {
