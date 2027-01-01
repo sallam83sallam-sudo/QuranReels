@@ -786,6 +786,17 @@ async function prepareReelShare(card, mode = 'share') {
   }
   return pendingShareData;
 }
+async function getPreparedShareFile(card) {
+  const targetCard = card || shareTargetCard;
+  if (!targetCard) return null;
+
+  if (pendingShareData?.card === targetCard && pendingShareData?.file) {
+    return pendingShareData.file;
+  }
+
+  const data = await prepareReelShare(targetCard, 'prepare');
+  return data?.file || null;
+}
 function ensureShareModal() {
   let modal = document.getElementById('sharePlatformModal');
   if (modal) return modal;
