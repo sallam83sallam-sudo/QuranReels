@@ -739,25 +739,36 @@ async function prepareReelShare(card, mode = 'share') {
   const filename = `SalamReel_${Date.now()}.jpg`;
 
   // فولباك صورة 1080x1920 من الكانفاس الحالي لو مفيش ملف جاهز
-  if (!file) {
-    try {
-      let blob = null;
-      if (typeof renderPosterFallbackCanvas === 'function') {
-        const c = await renderPosterFallbackCanvas(card, { width: 1080, height: 1920 });
-        if (c?.toBlob) blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.88));
-      } else {
-        const canvas = card?.querySelector?.('canvas');
-        if (canvas?.toBlob) {
-          blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.88));
+if (!file) {
+      try {
+        let blob = null;
+        if (typeof renderPosterFallbackCanvas === 'function') {
+          const fb = await renderPosterFallbackCanvas(card, { width: 1080, height: 1920 });
+          if (fb instanceof Blob) {
+            blob = fb;
+          } else if (fb?.toBlob) {
+            blob = await new Promise((r) => fb.toBlob(r, 'image/jpeg', 0.88));
+          }
+        } else {
+          const canvas = card?.querySelector?.('canvas');
+          if (canvas?.toBlob) {
+            blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.88));
+          }
         }
-      }
-      if (blob) {
-        file = new File([blob], filename, { type: 'image/jpeg' });
-        if (blobUrl) { try { URL.revokeObjectURL(blobUrl); } catch (_) {} }
-        blobUrl = URL.createObjectURL(blob);
-      }
-    } catch (_) {}
-  }
+
+        if (blob && blob.size > 0) {
+          const isPng = blob.type === 'image/png';
+          const ext = isPng ? 'png' : 'jpg';
+          const mime = isPng ? 'image/png' : 'image/jpeg';
+          const finalName = filename && /\.(png|jpe?g|webp)$/i.test(filename)
+            ? filename.replace(/\.(png|jpe?g|webp)$/i, `.${ext}`)
+            : `SalamReel_${Date.now()}.${ext}`;
+          file = new File([blob], finalName, { type: mime });
+          if (blobUrl) { try { URL.revokeObjectURL(blobUrl); } catch (_) {} }
+          blobUrl = URL.createObjectURL(blob);
+        }
+      } catch (_) {}
+    }
 
   pendingShareData = {
     card,
@@ -768,7 +779,7 @@ async function prepareReelShare(card, mode = 'share') {
     text: shareText,
     ready: Boolean(file),
   };
-
+window.pendingShareData = pendingShareData;
   if (mode === 'share' && file && typeof navigator.share === 'function') {
     const canShare = !navigator.canShare || navigator.canShare({ files: [file] });
     if (canShare) {
