@@ -170,7 +170,7 @@ function openShareModal(card) {
   modal.innerHTML = `
     <div class="share-modal-backdrop" data-act="close"></div>
     <div class="share-modal-box" role="dialog" aria-label="مشاركة الريلز">
-      <div class="share-modal-header"><span>مشاركة الريلز</span>
+      <div class="share-modal-header"><span>مشاركة الريلز — v51</span>
         <button type="button" class="share-close-btn" data-act="close" aria-label="إغلاق">✕</button></div>
       <div class="share-modal-actions">
         <button type="button" class="share-opt-btn" data-act="prepare">1) تجهيز الفيديو بالصوت</button>
@@ -256,3 +256,12 @@ window.fetchItemByTab = async function (tab) {
     audioCandidates: []
   };
 };
+
+// v51: امسك زراري المشاركة والحفظ قبل أي كود قديم
+document.addEventListener('click', e => {
+  const button = e.target.closest?.('.reel-card .btn-share, .reel-card .btn-download');
+  if (!button) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  openShareModal(button.closest('.reel-card'));
+}, true);
